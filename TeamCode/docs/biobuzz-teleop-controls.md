@@ -1,66 +1,10 @@
-# BIOBUZZ TeleOp Controls: Driver and Operator
+# BIOBUZZ TeleOp Controls: Notes for the Driver and the Operator
 
-**Print pages 1 and 2 only.** Page 1 is the **driver's** table and page 2 is the **operator's** table, each on its own page. Everything after them is the explanation, for reading before practice. This sheet matches **`TeleOp - RC 1`** (`BiobuzzTeleOp.java`). If the code changes, update this sheet. The controls for every other OpMode (the test Alphas) are in `biobuzz-opmode-controls.md`. **The alliance buttons changed on 2026-11-26 (issue #136): the driver holds X (BLUE) or B (RED) for 1 second, and START no longer touches the alliance. Reprint both pages.** **Last checked against the code: 2026-11-30**, after the alliance change above (the checks of 2026-11-24, Issue #118, still hold). Fixed on 2026-11-30: the intake reverse after the gate closes is **0.25 s** (it said 0.5 s), and the turret limits are **-110 degrees (right) and +180 degrees (left)** (it said +/-120). Every gamepad read in `BiobuzzTeleOp`, the dial ranges and steps, the wall shot numbers and the slow-mode speed matched both tables. The Autos you can pick before this TeleOp are on `biobuzz-driver-station-autos.md`.
+**The button tables are on two separate one-page sheets:** `biobuzz-teleop-driver-controls.md` (gamepad 1, the driver) and `biobuzz-teleop-operator-controls.md` (gamepad 2, the operator). Print one for each person. **This file is the explanation, for reading before practice.** It matches **`TeleOp - RC 1`** (`BiobuzzTeleOp.java`). If the code changes, update the two sheets and this file. The controls for every other OpMode (the test Alphas) are in `biobuzz-opmode-controls.md`. **The alliance buttons changed on 2026-11-26 (issue #136): the driver holds X (BLUE) or B (RED) for 1 second, and START no longer touches the alliance.** **Last checked against the code: 2026-11-30**, after the alliance change above (the checks of 2026-11-24, Issue #118, still hold). Fixed on 2026-11-30: the intake reverse after the gate closes is **0.25 s** (it said 0.5 s), and the turret limits are **-110 degrees (right) and +180 degrees (left)** (it said +/-120). Every gamepad read in `BiobuzzTeleOp`, the dial ranges and steps, the wall shot numbers and the slow-mode speed matched both tables. The Autos you can pick before this TeleOp are on `biobuzz-driver-station-autos.md`.
 
-**How to read the tables:** every button has a row, except the two thumbstick presses. A **—** means **nothing is assigned**, so it is free if we need a new control. **HOLD** means the action lasts only while the button is held. The other buttons are **one move per press**: holding does not repeat. Words in *italics* point to a section in the notes after the tables.
+Words in *italics* in the two sheets point to a section below.
 
-## Gamepad 1: DRIVER
-
-**Your job:** drive and run the **intake**, and **set the alliance**. The **operator fires**. The turret aims itself. **Before START:** pair with **Start + A**, then set and check the **alliance** on the screen (**hold X** = BLUE, **hold B** = RED).
-
-| Button | What it does |
-|---|---|
-| **Left Stick** | Drive forward / backward and slide (strafe) left / right |
-| **Right Stick** | Turn (push right to turn right) |
-| **A** | — |
-| **B** (HOLD) | **ALLIANCE RED:** hold for 1 second (the red button). **In SOLO MODE** it is the FORCED SHOT instead (same as the operator's B), and does **not** change the alliance |
-| **X** (HOLD) | **ALLIANCE BLUE:** hold for 1 second (the blue button). Does nothing in SOLO MODE |
-| **Y** (HOLD) | **SOLO MODE only:** lift the shooter gate (same as the operator's Y). Does nothing otherwise |
-| **Left Bumper (LB)** | **REVERSE** the intake (push balls out). Beats everything, so it always clears a jam |
-| **Right Bumper (RB)** | **INTAKE** (pull balls in). **The intake is the driver's only** |
-| **Left Trigger (LT)** (HOLD) | **SLOW MODE** (40% speed) for careful lining up |
-| **Right Trigger (RT)** (HOLD) | **Does not fire.** **SOLO MODE only:** fires a volley (same as the operator's RT) |
-| **D-pad Up** | **PRE-REV** on / off: the wheels spin without firing. Starts **OFF**. Screen says **PRE-REV ON** |
-| **D-pad Down** | — |
-| **D-pad Left** | **RE-AIM:** "the way the robot faces right now is **away from me**." Press it if the robot was turned or bumped |
-| **D-pad Right** | — |
-| **Start** | — (only for pairing: Start + A). The alliance starts **BLUE**, or the alliance of the Auto that just ran. **Check the screen** |
-| **Back** | Drive **FIELD-CENTRIC / ROBOT-CENTRIC** (same as the operator's). Starts **FIELD-CENTRIC** |
-| **Guide** (center logo) | **SOLO MODE** on / off, for a one-person match. Starts **OFF**. Screen says **SOLO MODE ON** |
-
-**Never press the physical MODE button** while driving: it swaps the D-pad and left stick (its LED lights), and the robot will not drive. If the LED is on, press MODE again. **Jam in the shooter wheels:** power off and clear it by hand. They cannot be reversed from the controllers.
-
-<div style="page-break-after: always"></div>
-
-## Gamepad 2: OPERATOR
-
-**Your job:** **fire** (RT), set the shooter speeds, move the shooter gate, force a shot when the checks are wrong (B), move the **flower picker** (the bumpers), and check the alliance on the screen (the **driver** sets it). **The intake is the driver's.** You do not aim the turret: it tracks the hive by itself. **Every button always does the same thing** (no layers). **Before START:** pair with **Start + B**, then check the **alliance** on the screen.
-
-| Button | What it does |
-|---|---|
-| **Left Stick** | — |
-| **Right Stick** | — |
-| **A** (HOLD) | **FLOAT the turret** so you can turn it by hand. Let go and it tracks the hive again |
-| **B** (HOLD) | **FORCED SHOT:** wheels on, gate **OPENED**, intake running **right now**, even if the READY checks say "not ready". Let go and the gate closes. Use it when the camera or the READY check is wrong |
-| **X** | Gate **CLOSED**. **Between volleys only** |
-| **Y** (HOLD) | Gate **LIFTED**, to push the very last ball into the flywheel. Let go: back to OPENED while feeding, CLOSED otherwise |
-| **Left Bumper (LB)** | **FLOWER PICKER DOWN** (one move per press) |
-| **Right Bumper (RB)** | **FLOWER PICKER UP** (one move per press). If both bumpers are pressed at once, **UP wins** |
-| **Left Trigger (LT)** (HOLD) | **WALL SHOT:** dumb shot from up against the wall. Turret straight ahead, fixed wheel speeds (1300 / 2600 RPM), no camera. Gate opens after 1.5 s. Let go and the gate closes |
-| **Right Trigger (RT)** (HOLD) | **FIRE a volley.** Waits until ready, then opens the gate and **keeps feeding while you hold**. Let go to end it. No one-volley limit |
-| **D-pad Up** | Flywheel target **UP** 100 RPM (range 500 to 1450) |
-| **D-pad Down** | Flywheel target **DOWN** 100 RPM |
-| **D-pad Left** | Ratio (hood wheel / flywheel) **DOWN** 0.05 (range 1.00 to 3.00) |
-| **D-pad Right** | Ratio (hood wheel / flywheel) **UP** 0.05 |
-| **Start** | — (only for pairing: Start + B). The **driver** sets the alliance (hold X or B). **Check the screen**: the wrong alliance aims at the other hive |
-| **Back** | Drive **FIELD-CENTRIC / ROBOT-CENTRIC** (same as the driver's) |
-| **Guide** (center **LOGO**) | Flywheel speed source **TABLE / DIAL**. Starts **TABLE** (the camera) |
-
-**Starts at:** flywheel **1300 RPM**, ratio **2.00** (hood wheel 2600 RPM). **X and Y at once:** CLOSED wins. **During a volley or forced shot** X does nothing. **While LT (wall shot) is held,** B and RT do nothing. **Pairing gamepad 2 while the TeleOp runs** starts a forced shot (the pairing combo holds B): pair before START. (It can no longer flip the alliance: Start is not the alliance button, issue #136.)
-
-<div style="page-break-after: always"></div>
-
-# Notes (not part of the two-page print)
+# Notes
 
 ## Setup and safety
 

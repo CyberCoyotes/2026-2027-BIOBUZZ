@@ -1,6 +1,6 @@
 # TeleOp change log (`BiobuzzTeleOp`, newest first)
 
-*This text used to be the top of `BiobuzzTeleOp.java`. It was moved here, unchanged, so the file's header can describe how the TeleOp works **right now**. Each entry is what the code did when that Alpha was written: later Alphas may have replaced it (for example, the gentle gate close in Alpha 13 was removed later). When something here and the code disagree, the code wins. The current button map is in `biobuzz-teleop-controls.md`.*
+*This text used to be the top of `BiobuzzTeleOp.java`. It was moved here, unchanged, so the file's header can describe how the TeleOp works **right now**. Each entry is what the code did when that Alpha was written: later Alphas may have replaced it (for example, the gentle gate close in Alpha 13 was removed later). When something here and the code disagree, the code wins. The current button map is in `biobuzz-teleop-driver-controls.md` and `biobuzz-teleop-operator-controls.md`.*
 
 ## PANELS GRAPHS ON BY DEFAULT, THROUGH PanelsGraphs (issue [#138], no new Alpha number)
 
@@ -186,7 +186,7 @@ Alpha 11, and is Alpha 13 now).
     goes back to tracking. (A used to switch ALWAYS-TRACK off, and nothing is left to turn it on.)
   NOTE: there is NO way to reverse the shooter wheels now, so a jam in the wheels cannot be
     cleared from the controllers. (The intake REVERSE still works.)
-  The full button map for both gamepads is in TeamCode/docs/biobuzz-teleop-controls.md.
+  The full button map for both gamepads is in TeamCode/docs/biobuzz-teleop-driver-controls.md and biobuzz-teleop-operator-controls.md.
 ```
 
 ## ALPHA 11: FIELD-CENTRIC DRIVE (issue #54)

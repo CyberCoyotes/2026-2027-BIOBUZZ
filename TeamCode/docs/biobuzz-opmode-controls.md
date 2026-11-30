@@ -1,6 +1,6 @@
 # BIOBUZZ OpMode Controls: Every TeleOp and Test OpMode
 
-Print this and keep it at the driver station. It lists **what every button does in every OpMode**, using the Logitech controller names. The two-page TeleOp print (driver page, then operator page) is the top of `biobuzz-teleop-controls.md`.
+Print this and keep it at the driver station. It lists **what every button does in every OpMode**, using the Logitech controller names. The TeleOp print is two one-page sheets, `biobuzz-teleop-driver-controls.md` and `biobuzz-teleop-operator-controls.md`, with the notes in `biobuzz-teleop-controls.md`.
 
 **Controller:** Logitech F310 / F710, switch on the back set to **X** (XInput), not D.
 - Face buttons: **A, B, X, Y**. Bumpers: **LB / RB**. Triggers: **LT / RT**. Stick buttons: **LS / RS** (press the stick in).
@@ -15,7 +15,7 @@ Print this and keep it at the driver station. It lists **what every button does 
 
 ## 1. TeleOp - RC 1 (the real TeleOp)
 
-Two controllers. The turret **tracks the hive all the time** (ALWAYS-TRACK, always ON, no switch). The drive starts **FIELD-centric**: the left stick's "forward" is **away from the driver** (the screen shows **DRIVE MODE** under the alliance). Details are on the printable sheet, `biobuzz-teleop-controls.md`.
+Two controllers. The turret **tracks the hive all the time** (ALWAYS-TRACK, always ON, no switch). The drive starts **FIELD-centric**: the left stick's "forward" is **away from the driver** (the screen shows **DRIVE MODE** under the alliance). Details are on the printable sheets, `biobuzz-teleop-driver-controls.md` and `biobuzz-teleop-operator-controls.md`, and in the notes, `biobuzz-teleop-controls.md`.
 
 ### Gamepad 1: DRIVER
 
