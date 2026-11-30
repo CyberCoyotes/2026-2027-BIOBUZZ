@@ -7,7 +7,7 @@ Print this and keep it at the driver station. It lists **what every button does 
 - **Start** and **Back** are in the middle. (The old PS5 "Share" button is **Back**.)
 - **Pairing:** **Start + A** pairs gamepad 1. **Start + B** pairs gamepad 2. Pairing while an OpMode is running also presses Start and A or B in that OpMode, so check the alliance and any saved rows afterward. (In `TeleOp - RC 1`, Start no longer switches the alliance (issue #136: the driver holds X or B), but gamepad 2's B still starts a FORCED SHOT (wheels, gate and intake), so pair before START. In the test OpModes below, **Start** can still switch the alliance.)
 
-**Names on the Driver Station:** `TeleOp - RC 1`, and `Firing Sequence - Alpha` (un-hidden on 2026-11-25 to find the intake reverse time, issue #116). **Hidden** (`@Disabled`, put `//` in front of that line and redeploy to bring them back): `Drive Alpha`, `Pinpoint - Alpha`, `Flower Picker Testing - Alpha`, `IMU - Alpha` (these four were hidden in issue #103), `Shooter RPM - Alpha 2`, `Shooter Ratio - Alpha`, `Shot Table - Alpha`, `Intake Testing - Alpha`, `Shooter Power - Alpha`, `Turret Testing`, `Vision - Alpha`. Their controls are still listed below. **Last checked against the code: 2026-11-24 (Issue #118), then changed on 2026-11-25 when `Firing Sequence - Alpha` was un-hidden (issue #116):** `TeleOp - RC 1` and `Firing Sequence - Alpha` are the only TeleOps left on the Driver Station, and the 11 OpModes above are all `@Disabled`. The Autonomous OpModes are on `biobuzz-driver-station-autos.md`.
+**Names on the Driver Station:** `TeleOp - RC 1`, and `Firing Sequence - Alpha` (un-hidden on 2026-11-25 to find the intake reverse time, issue #116). **Hidden** (`@Disabled`, put `//` in front of that line and redeploy to bring them back): `Drive Alpha`, `Pinpoint - Alpha`, `Flower Picker Testing - Alpha`, `IMU - Alpha` (these four were hidden in issue #103), `Shooter RPM - Alpha 2`, `Shooter Ratio - Alpha`, `Shot Table - Alpha`, `Intake Testing - Alpha`, `Shooter Power - Alpha`, `Turret Testing`, `Vision - Alpha`. Their controls are still listed below. **Last checked against the code: 2026-11-30** (the `TeleOp - RC 1` section and the Turret section; the checks of 2026-11-24, Issue #118, still hold for the rest, and `Firing Sequence - Alpha` was un-hidden on 2026-11-25, issue #116). Fixed on 2026-11-30: the auto-reverse is 0.25 s (it said 0.5 s) and the turret limits are -110° and +180° (it said +/-120°). `TeleOp - RC 1` and `Firing Sequence - Alpha` are the only TeleOps left on the Driver Station, and the 11 OpModes above are all `@Disabled`. The Autonomous OpModes are on `biobuzz-driver-station-autos.md`.
 
 **The same button does different jobs in different OpModes.** Check the OpMode name before you press anything.
 
@@ -25,7 +25,7 @@ Two controllers. The turret **tracks the hive all the time** (ALWAYS-TRACK, alwa
 | **Right Stick** | Turn |
 | **LT** (hold) | **Slow mode** |
 | **RB** | **Intake** (pull balls in). **The intake is the driver's only.** It does nothing while the gate is closing (the intake reverses by itself then, see below) |
-| **LB** | **Reverse the intake** (push balls out). Beats RB and a volley's feed. **The intake also reverses BY ITSELF for as long as the gate takes to close** (0.5 s, the same from OPEN or from LIFTED), after every volley, abort and operator X. The screen's intake line says "gate closing: REVERSE (automatic)" |
+| **LB** | **Reverse the intake** (push balls out). Beats RB and a volley's feed. **The intake also reverses BY ITSELF for as long as the gate takes to close** (0.25 s, the same from OPEN or from LIFTED), after every volley, abort and operator X. The screen's intake line says "gate closing: REVERSE (automatic)" |
 | **RT** (hold) | **Does not fire.** The operator's RT fires. **Only in SOLO MODE** (LOGO) does the driver's RT fire a volley too |
 | **LOGO** (the center **guide** button) | **SOLO MODE** on / off, for a one-person match (starts OFF) |
 | **Y** (HOLD) | **Only in SOLO MODE:** gate **LIFTED**, the same as the operator's Y (pushes the last ball in). Does nothing with SOLO MODE off. Driver X is not a gate button (it is the BLUE alliance button, below) |
@@ -173,7 +173,7 @@ Priority: LB, then RT, then LT. Copy the saved rows into `ShotTable` before you 
 | **B** | Preset: **far right (-90°)** |
 | **A** | **Stop** (turret floats) |
 
-Priority: stick, D-pad Left / Right, Y / X / B, then A. Letting go of the stick or D-pad holds the turret. Angle limits are **+/-120°**, measured from where the turret pointed when the Control Hub powered on. Power on with the turret **straight ahead**.
+Priority: stick, D-pad Left / Right, Y / X / B, then A. Letting go of the stick or D-pad holds the turret. Angle limits are **-110° (right) and +180° (left)**, measured from where the turret pointed when the Control Hub powered on. Power on with the turret **straight ahead**.
 
 ---
 
