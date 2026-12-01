@@ -55,7 +55,14 @@ import org.firstinspires.ftc.teamcode.subsystems.VisionSubsystem;
  *   FIND_HIVE      : the turret turns until the camera is locked. The shot table gives the RPM.
  *   WAIT_FOR_SPEED : the flywheel gets to that RPM and holds there, and the turret is on target.
  *   FEED_BALLS     : gate OPENED, the intake feeds, but only while the flywheel is at speed.
- *   LIFT_LAST_BALL : gate LIFTED to push the last ball in, then gate CLOSED.
+ *                    When the feed time is up it waits (up to LIFT_WAIT_FOR_SPEED_MAX_SECONDS) for the
+ *                    flywheel to recover from the last ball, so the last ball is not pushed in slow.
+ *   LIFT_LAST_BALL : gate LIFTED to push the last ball in (intake still running).
+ *   CLEAR_LAST_BALL: gate stays LIFTED, intake running, and the wheels KEEP SPINNING for
+ *                    LAST_BALL_CLEAR_SECONDS so the last ball can leave the shooter. The robot does
+ *                    NOT drive yet. Only then: gate CLOSED, intake and (last shot) wheels stop, and the
+ *                    drive starts. (Issue #158: before this, the wheels were cut and the robot started
+ *                    driving the moment the lift ended, so the 4th ball came out short.)
  *   If the camera never locks or the flywheel never gets to speed, the shot is SKIPPED and the Auto
  *   carries on. Between shots the flywheel keeps spinning at PRE_REV_FLYWHEEL_RPM.
  *
@@ -135,7 +142,19 @@ public class TwoVolleyWallFlowerMirrorAlpha extends OpMode {
     // How long the gate stays OPENED while the intake feeds balls, in seconds.
     private static final double FEED_SECONDS = 3.0;
     // How long the gate stays LIFTED (with the intake still running) to push the last ball in.
-    private static final double GATE_LIFT_SECONDS = 0.5;
+    // The gate servo needs about SERVO_TRAVEL_SECONDS (0.5 s) to travel, so 0.5 s was barely enough
+    // for it to reach LIFTED. A little longer gives the lift time to really push.
+    // TODO (issue #158): starting guess, time this on the robot (watch the 4th ball).
+    private static final double GATE_LIFT_SECONDS = 0.75;
+    // After the lift, how long the wheels keep spinning, the gate stays LIFTED and the robot stays
+    // PUT, so the last ball can leave the shooter. Then the gate closes, the wheels stop and the
+    // robot drives. Make it longer if the 4th ball still falls short, shorter to save match time.
+    // TODO (issue #158): starting guess, time this on the robot.
+    private static final double LAST_BALL_CLEAR_SECONDS = 0.75;
+    // When the feed time is up, wait for the flywheel to get back to speed before the lift, but
+    // never longer than this, so a flywheel that will not recover cannot stop the Auto.
+    // TODO (issue #158): starting guess, check it on the robot.
+    private static final double LIFT_WAIT_FOR_SPEED_MAX_SECONDS = 1.0;
     // true  = the intake runs only while the flywheel is at speed (balls go one at a time).
     // false = the intake runs the whole feed no matter what (to check the balls move at all).
     private static final boolean INTAKE_WAITS_FOR_SPEED = true;
@@ -256,6 +275,7 @@ public class TwoVolleyWallFlowerMirrorAlpha extends OpMode {
         SHOT_WAIT_FOR_SPEED,
         SHOT_FEED_BALLS,
         SHOT_LIFT_LAST_BALL,
+        SHOT_CLEAR_LAST_BALL,
         // One flower (used 2 times, flowerNumber says which)
         FLOWER_PAUSE,           // ACTIONS OFF: just a pause
         FLOWER_BAR_DOWN,        // ACTIONS ON from here down
@@ -557,9 +577,15 @@ public class TwoVolleyWallFlowerMirrorAlpha extends OpMode {
                 feedWasReady = flywheelReady;
 
                 if (stateTimer.seconds() >= FEED_SECONDS) {
-                    shooterServoSubsystem.goToLifted();
-                    stateTimer.reset();
-                    autoState = AutoState.SHOT_LIFT_LAST_BALL;
+                    // The feed time is up. Lift once the flywheel has recovered from the last ball
+                    // (the intake above keeps feeding while we wait), or after the longest wait.
+                    boolean waitedLongEnough =
+                            stateTimer.seconds() >= FEED_SECONDS + LIFT_WAIT_FOR_SPEED_MAX_SECONDS;
+                    if (flywheelReady || !INTAKE_WAITS_FOR_SPEED || waitedLongEnough) {
+                        shooterServoSubsystem.goToLifted();
+                        stateTimer.reset();
+                        autoState = AutoState.SHOT_LIFT_LAST_BALL;
+                    }
                 }
                 break;
 
@@ -568,6 +594,18 @@ public class TwoVolleyWallFlowerMirrorAlpha extends OpMode {
                 intakeSubsystem.intake();
 
                 if (stateTimer.seconds() >= GATE_LIFT_SECONDS) {
+                    // Do NOT finish the shot yet: the last ball may still be in the wheels.
+                    stateTimer.reset();
+                    autoState = AutoState.SHOT_CLEAR_LAST_BALL;
+                }
+                break;
+
+            case SHOT_CLEAR_LAST_BALL:
+                // The gate stays LIFTED, the intake keeps running and the wheels keep their target
+                // RPM (set in SHOT_WAIT_FOR_SPEED). The robot has not started to drive. Only when
+                // this time is up does finishShot() close the gate, stop the wheels and drive.
+                intakeSubsystem.intake();
+                if (stateTimer.seconds() >= LAST_BALL_CLEAR_SECONDS) {
                     shotResults[shotNumber - 1] = String.format(
                             "SHOT (locked at %.1f s, %.0f RPM, %d dips)",
                             lockedAtSeconds, shotFlywheelRpm, flywheelDipCount);
@@ -894,6 +932,7 @@ public class TwoVolleyWallFlowerMirrorAlpha extends OpMode {
             case SHOT_WAIT_FOR_SPEED:
             case SHOT_FEED_BALLS:
             case SHOT_LIFT_LAST_BALL:
+            case SHOT_CLEAR_LAST_BALL:
                 skipShot("CUT SHORT: out of time");
                 break;
             case FLOWER_BAR_DOWN:

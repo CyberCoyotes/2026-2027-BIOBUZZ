@@ -34,13 +34,20 @@ import org.firstinspires.ftc.teamcode.subsystems.VisionSubsystem;
  *   3. FEED_BALLS        : the gate goes CLOSED -> OPENED and the INTAKE feeds balls up the chute,
  *                          but only while the flywheel is at speed. Each ball slows the flywheel
  *                          for a moment, so the intake pauses until the flywheel recovers. Balls
- *                          go one at a time. This lasts FEED_SECONDS.
+ *                          go one at a time. This lasts FEED_SECONDS. Then it waits (up to
+ *                          LIFT_WAIT_FOR_SPEED_MAX_SECONDS) for the flywheel to recover from the
+ *                          last ball, so the last ball is not pushed in slow.
  *   4. LIFT_LAST_BALL    : the gate goes to LIFTED (it pushes the last ball in) with the intake
- *                          still running, for GATE_LIFT_SECONDS. Then the gate goes back to CLOSED,
- *                          and the intake and shooter stop.
- *   5. DRIVE_TO_WAYPOINT : slide to the right of the hive (so we do not clip it).
- *   6. DRIVE_TO_PARK     : drive down the field into the LOADING ZONE.
- *   7. DONE              : the robot holds its spot.
+ *                          still running, for GATE_LIFT_SECONDS.
+ *   5. CLEAR_LAST_BALL   : the gate stays LIFTED, the intake keeps running and the wheels KEEP
+ *                          SPINNING for LAST_BALL_CLEAR_SECONDS, so the last ball can leave the
+ *                          shooter. The robot does NOT drive yet. Then the gate goes back to
+ *                          CLOSED, and the intake and shooter stop. (Issue #158: before this, the
+ *                          wheels were cut and the robot started driving the moment the lift ended,
+ *                          so the 4th ball came out short.)
+ *   6. DRIVE_TO_WAYPOINT : slide to the right of the hive (so we do not clip it).
+ *   7. DRIVE_TO_PARK     : drive down the field into the LOADING ZONE.
+ *   8. DONE              : the robot holds its spot.
  *
  * IF THE SHOT CANNOT HAPPEN, SKIP IT AND PARK (we never give up the park points):
  *   - the camera is not locked on the hive after LOCK_TIMEOUT_SECONDS, or
@@ -138,7 +145,21 @@ public class ShootAndParkAuto extends OpMode {
     private static final double FEED_SECONDS = 3.0;
 
     // How long the gate stays LIFTED (with the intake still running) to push the last ball in.
-    private static final double GATE_LIFT_SECONDS = 0.5;
+    // The gate servo needs about SERVO_TRAVEL_SECONDS (0.5 s) to travel, so 0.5 s was barely enough
+    // for it to reach LIFTED. A little longer gives the lift time to really push.
+    // TODO (issue #158): starting guess, time this on the robot (watch the 4th ball).
+    private static final double GATE_LIFT_SECONDS = 0.75;
+
+    // After the lift, how long the wheels keep spinning, the gate stays LIFTED and the robot stays
+    // PUT, so the last ball can leave the shooter. Then the gate closes, the wheels stop and the
+    // robot drives. Make it longer if the 4th ball still falls short, shorter to save match time.
+    // TODO (issue #158): starting guess, time this on the robot.
+    private static final double LAST_BALL_CLEAR_SECONDS = 0.75;
+
+    // When the feed time is up, wait for the flywheel to get back to speed before the lift, but
+    // never longer than this, so a flywheel that will not recover cannot stop the Auto.
+    // TODO (issue #158): starting guess, check it on the robot.
+    private static final double LIFT_WAIT_FOR_SPEED_MAX_SECONDS = 1.0;
 
     // true  = the intake runs only while the flywheel is at speed (balls go one at a time).
     // false = the intake runs the whole feed no matter what (to check the balls move at all).
@@ -187,6 +208,7 @@ public class ShootAndParkAuto extends OpMode {
         WAIT_FOR_SPEED,
         FEED_BALLS,
         LIFT_LAST_BALL,
+        CLEAR_LAST_BALL,
         DRIVE_TO_WAYPOINT,
         DRIVE_TO_PARK,
         DONE
@@ -400,9 +422,15 @@ public class ShootAndParkAuto extends OpMode {
                 feedWasReady = flywheelReady;
 
                 if (stateTimer.seconds() >= FEED_SECONDS) {
-                    shooterServoSubsystem.goToLifted();
-                    stateTimer.reset();
-                    autoState = AutoState.LIFT_LAST_BALL;
+                    // The feed time is up. Lift once the flywheel has recovered from the last ball
+                    // (the intake above keeps feeding while we wait), or after the longest wait.
+                    boolean waitedLongEnough =
+                            stateTimer.seconds() >= FEED_SECONDS + LIFT_WAIT_FOR_SPEED_MAX_SECONDS;
+                    if (flywheelReady || !INTAKE_WAITS_FOR_SPEED || waitedLongEnough) {
+                        shooterServoSubsystem.goToLifted();
+                        stateTimer.reset();
+                        autoState = AutoState.LIFT_LAST_BALL;
+                    }
                 }
                 break;
 
@@ -412,6 +440,20 @@ public class ShootAndParkAuto extends OpMode {
                 intakeSubsystem.intake();
 
                 if (stateTimer.seconds() >= GATE_LIFT_SECONDS) {
+                    // Do NOT close the gate or stop the wheels yet: the last ball may still be in
+                    // the wheels.
+                    stateTimer.reset();
+                    autoState = AutoState.CLEAR_LAST_BALL;
+                }
+                break;
+
+            case CLEAR_LAST_BALL:
+                // The gate stays LIFTED, the intake keeps running and the wheels keep their target
+                // RPM. The robot has not started to drive. Only when this time is up do we close
+                // the gate, stop the wheels and drive.
+                intakeSubsystem.intake();
+
+                if (stateTimer.seconds() >= LAST_BALL_CLEAR_SECONDS) {
                     shooterServoSubsystem.goToClosed();
                     intakeSubsystem.stop();
                     shooterSubsystem.stop();
