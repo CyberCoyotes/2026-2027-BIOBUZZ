@@ -49,6 +49,8 @@ import org.firstinspires.ftc.teamcode.subsystems.VisionSubsystem;
  * THE 3 ROUTINES
  *   MOVE_PARK    : drive to our LOADING ZONE (blue F2, red A5) and stop. LEAVE + PARK.
  *   SHOOT_PARK   : shoot the 4 preloaded POLLEN from the start, then MOVE_PARK.
+ *                  From the FLOWER spot (blue D1, red C6) it WAITS for the hive first (see
+ *                  "WAITING FOR THE HIVE" below).
  *   THREE_VOLLEY : (BLUE numbers, red is turned 180)
  *     1. SHOT 1               : from the start spot.
  *     2. DRIVE_TO_FLOWER_A    : curve around the right side of the hive to the AUDIENCE-wall flower
@@ -73,6 +75,20 @@ import org.firstinspires.ftc.teamcode.subsystems.VisionSubsystem;
  *   The THREE_VOLLEY numbers (stops, creeps, curves, bar timing) are the ones tuned on the practice
  *   field with ThreeVolleyMirrorAlpha (2026-11-17), moved onto the real flowers. That plan, turned
  *   so it lands on the real blue flowers, is exactly this plan from the MAIN spot.
+ *
+ * WAITING FOR THE HIVE (Shoot Park from the FLOWER spot only: blue D1, red C6; issue #146)
+ *   From D1 / C6 the robot faces the AUDIENCE cell of our hive, and at the start of the match that
+ *   cell is DOWN. Our partner tips the hive from their side, and that raises our cell. So, instead of
+ *   shooting at once, the robot sits still in the WAIT_FOR_HIVE step:
+ *     - The turret is pre-aimed at the hive (the camera is ON the turret, so it can only see the hive
+ *       if the turret points at it). The flywheel stays OFF, because we may never shoot.
+ *     - When the camera has seen our hive for HIVE_SEEN_HOLD_SECONDS in a row, the normal shot starts
+ *       (lock on, spin up, feed, then park).
+ *     - If the hive has not shown up by GIVE_UP_WAITING_FOR_HIVE_SECONDS, the robot does NOT shoot.
+ *       It keeps the pollen and parks. The run log says "SKIPPED: the hive never showed up".
+ *   D6 / C1 do not wait: from there the raised cell faces the robot from the start, and if the
+ *   camera never locks they still fire from the pre-aim angle (see ONE SHOT).
+ *   With ACTIONS OFF (X) there is no wait, so drive-only tests run the same paths as before.
  *
  * INIT BUTTONS (gamepad 1). The screen shows what is picked.
  *   B = NONSTOP (the default): runs like a match.   A = STEP: stops after each drive, press A.
@@ -173,6 +189,21 @@ public class BiobuzzAuto extends OpMode {
     // The most time one drive may take.
     private static final double LEG_TIMEOUT_SECONDS = 8.0;
 
+    // --- Waiting for the hive (Shoot Park from the FLOWER spot: blue D1, red C6; issue #146) ---
+    // From D1 / C6 we face the AUDIENCE cell of our hive. That cell is DOWN at the start of the
+    // match, and our partner's tip raises it. Until it is up there is nothing to shoot at, so the
+    // robot waits (it does NOT fire blind like it does from D6 / C1) and keeps the pollen.
+    // How long the camera must see the hive WITHOUT A BREAK before we believe it (seconds). One
+    // noisy camera frame must not start a shot. Raise it if the robot shoots too early.
+    private static final double HIVE_SEEN_HOLD_SECONDS = 0.3;
+    // Stop waiting at this time (seconds into the Auto). No shot starts at or after it: the robot
+    // keeps the pollen and parks. The coach chose 20 s. That leaves 10 s of the 30 s Auto, and the
+    // park takes about 4 s. A shot takes about 8 s, so a hive that shows up after about 18 s cannot
+    // be finished: the SKIP_ACTIONS_AFTER_SECONDS rule (in the Time settings above) cuts that shot
+    // short at 24 s so the robot can still park.
+    // TODO (issue #146): time the park drive and one full shot on the robot.
+    private static final double GIVE_UP_WAITING_FOR_HIVE_SECONDS = 20.0;
+
     // What the drive does at each stop: true = Pedro HOLDS the spot, false = the motors stop.
     // false because holding made the robot shake on 2026-11-17 (see ThreeVolleyMirrorAlpha).
     private static final boolean HOLD_AT_STOPS = false;
@@ -262,6 +293,7 @@ public class BiobuzzAuto extends OpMode {
         SHOT_PAUSE, SHOT_FIND_HIVE, SHOT_WAIT_FOR_SPEED, SHOT_FEED_BALLS, SHOT_LIFT_LAST_BALL,
         FLOWER_BAR_DOWN, FLOWER_CREEP, FLOWER_PICK, FLOWER_BAR_UP,
         DRIVE_TO_FLOWER_A, DRIVE_TO_SHOT_2, DRIVE_TO_FLOWER_B, DRIVE_TO_SHOT_3, DRIVE_TO_PARK,
+        WAIT_FOR_HIVE,     // blue D1 / red C6 Shoot Park only: sit still until the camera sees the hive
         WAIT_FOR_BUTTON,   // STEP mode only: stopped after a drive, waiting for A
         DONE
     }
@@ -323,6 +355,10 @@ public class BiobuzzAuto extends OpMode {
     private final ElapsedTime buttonWaitTimer = new ElapsedTime();
     private double totalButtonWaitSeconds = 0.0;
     private double finishedRunSeconds = 0.0;
+
+    // WAIT_FOR_HIVE: how long the camera has seen the hive IN A ROW (any gap starts the count over).
+    private final ElapsedTime hiveSeenTimer = new ElapsedTime();
+    private boolean hiveWasSeenLastLoop = false;
 
     private double shotFlywheelRpm = 0.0;
     private boolean flywheelReady = false;
@@ -455,6 +491,11 @@ public class BiobuzzAuto extends OpMode {
             startDrive(startToParkPath, AutoState.DRIVE_TO_PARK);
             return;
         }
+        if (actionsOn && waitsForHive()) {
+            // Blue D1 / red C6: our cell is DOWN until our partner tips the hive. Wait for it.
+            startWaitingForHive();
+            return;
+        }
         if (actionsOn) {
             shooterSubsystem.setTargetRpm(PRE_REV_FLYWHEEL_RPM);
         }
@@ -487,6 +528,11 @@ public class BiobuzzAuto extends OpMode {
 
         // 2. Decide what to do next.
         switch (autoState) {
+            // ---------------- WAIT FOR THE HIVE (blue D1 / red C6) ----------------
+            case WAIT_FOR_HIVE:
+                waitForHive();
+                break;
+
             // ---------------- ONE SHOT ----------------
             case SHOT_PAUSE:
                 if (stateTimer.seconds() >= SHOOT_PAUSE_SECONDS) {
@@ -666,6 +712,10 @@ public class BiobuzzAuto extends OpMode {
         telemetry.addData("Mode / Actions", "%s / %s",
                 stepMode ? "STEP" : "NONSTOP", actionsOn ? "ON" : "OFF (drive only)");
         telemetry.addData("State", autoState);
+        if (autoState == AutoState.WAIT_FOR_HIVE) {
+            telemetry.addData("Waiting for the hive", "%.1f s until we give up (at %.0f s)",
+                    GIVE_UP_WAITING_FOR_HIVE_SECONDS - robotSeconds(), GIVE_UP_WAITING_FOR_HIVE_SECONDS);
+        }
         if (autoState == AutoState.WAIT_FOR_BUTTON) {
             telemetry.addLine(">>> Measure the robot against the tape, then press A <<<");
         }
@@ -750,6 +800,54 @@ public class BiobuzzAuto extends OpMode {
             default:
                 autoState = AutoState.DONE;
                 break;
+        }
+    }
+
+    // ==================================================================
+    // Waiting for the hive (blue D1 / red C6 Shoot Park, issue #146)
+    // ==================================================================
+
+    // True for the FLOWER start spot (blue D1, red C6) in Shoot Park. From there we face the
+    // AUDIENCE cell of our hive, which is DOWN until our partner tips the hive, so shot 1 has to
+    // wait. (3 Volley from D1 / C6 is hidden, and has more to fix than this, so it is left out.)
+    private boolean waitsForHive() {
+        return startSpot == StartSpot.FLOWER && routine == Routine.SHOOT_PARK;
+    }
+
+    private void startWaitingForHive() {
+        shotNumber = 1;   // so skipShot() writes to the "Shot 1" line of the run log
+        hiveWasSeenLastLoop = false;
+        // The camera is ON the turret, so the turret has to point at the hive or the camera can
+        // never see it. This is the same pre-aim as startShot(). The flywheel stays OFF: we may
+        // never shoot, and the pollen stays in the robot.
+        turretSubsystem.setTargetAngle(turretAngleToHiveDegrees());
+        stateTimer.reset();
+        autoState = AutoState.WAIT_FOR_HIVE;
+    }
+
+    // Runs every loop() while we wait.
+    private void waitForHive() {
+        // Out of patience? Then no shot at all: keep the pollen and park. This comes FIRST so no
+        // shot ever starts at or after GIVE_UP_WAITING_FOR_HIVE_SECONDS. (skipShot() ends the shot
+        // step, and its finishShot() starts the park drive.)
+        if (robotSeconds() >= GIVE_UP_WAITING_FOR_HIVE_SECONDS) {
+            skipShot("SKIPPED: the hive never showed up (kept the pollen)");
+            return;
+        }
+
+        // Count how long the camera has seen the hive IN A ROW. Any gap starts the count over.
+        if (visionSubsystem.hasTarget()) {
+            if (!hiveWasSeenLastLoop) {
+                hiveSeenTimer.reset();
+                hiveWasSeenLastLoop = true;
+            }
+        } else {
+            hiveWasSeenLastLoop = false;
+        }
+
+        // Seen long enough: our cell is up. Start the normal shot (lock on, spin up, feed, park).
+        if (hiveWasSeenLastLoop && hiveSeenTimer.seconds() >= HIVE_SEEN_HOLD_SECONDS) {
+            startShot(1);
         }
     }
 
@@ -912,6 +1010,7 @@ public class BiobuzzAuto extends OpMode {
 
     private void cutShortIfBusy() {
         switch (autoState) {
+            case WAIT_FOR_HIVE:   // a safety net: the give-up time comes first unless it is set past 24 s
             case SHOT_FIND_HIVE:
             case SHOT_WAIT_FOR_SPEED:
             case SHOT_FEED_BALLS:
@@ -1138,6 +1237,10 @@ public class BiobuzzAuto extends OpMode {
                     shotTable.getFlywheelRpm(tyDegrees), PRE_REV_FLYWHEEL_RPM);
         } else {
             telemetry.addData("Hive visible", "NO (the Limelight needs ~30 s after power-up)");
+            if (waitsForHive()) {
+                telemetry.addLine("From D1 / C6, NO is NORMAL: our cell is down until our partner");
+                telemetry.addLine("tips the hive. The robot will wait for it, then shoot.");
+            }
         }
     }
 

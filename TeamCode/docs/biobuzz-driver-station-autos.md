@@ -40,13 +40,14 @@ Pick the one for **our alliance and the tile we start on**. Wrong alliance means
 | **Red C1 - Move Park** | Tile C1, audience wall | up, at the hive | Same as Blue D6, turned 180 degrees | **8** | about 4 s |
 | **Red C1 - Shoot Park** | Tile C1, audience wall | up, at the hive | Same as Blue D6 - Shoot Park, turned 180 degrees | **8**, plus shots | about 8 to 10 s |
 | **Blue D1 - Move Park** `[#112]` | Tile D1, audience wall, about half an inch from the blue flower | up, at the hive | Drives straight off the wall first, then parks | **8** | about 4 s |
-| **Blue D1 - Shoot Park** `[#112]` | Tile D1 (same) | up, at the hive | Shoots 4, then parks | **8**, plus shots | about 8 to 10 s |
+| **Blue D1 - Shoot Park** `[#112]` | Tile D1 (same) | up, at the hive | **Waits for our partner to tip the hive**, then shoots 4 and parks. No hive by 20 s: keeps the pollen and parks | **8**, plus shots | waits up to 20 s, then about 4 s to park (about 8 to 10 s once the hive shows) |
 | **Red C6 - Move Park** `[#112]` | Tile C6, rear wall, next to the red flower | down, at the hive | Same idea as Blue D1, turned 180 degrees | **8** | about 4 s |
-| **Red C6 - Shoot Park** `[#112]` | Tile C6 (same) | down, at the hive | Shoots 4, then parks | **8**, plus shots | about 8 to 10 s |
+| **Red C6 - Shoot Park** `[#112]` | Tile C6 (same) | down, at the hive | **Waits for our partner to tip the hive**, then shoots 4 and parks. No hive by 20 s: keeps the pollen and parks | **8**, plus shots | waits up to 20 s, then about 4 s to park (about 8 to 10 s once the hive shows) |
 
 - **Default choice: `Shoot Park` from D6 (blue) or C1 (red).** If the shooter or camera is broken but driving works, pick `Move Park`.
 - The time numbers are estimates from a simulation (`auto/testing/README.md`). **How many balls it takes to tip the hive is still unknown**, so a tip is a bonus, not a promise (`biobuzz-auto-strategy.md`, section 4).
 - The D1 and C6 starts are tight: the robot starts about half an inch from a flower. Place it centered in the tile and square to the wall.
+- **D1 and C6 `Shoot Park` wait for the hive (issue #146).** From those tiles the robot faces the audience cell of our hive, which is down until our partner tips the hive. The robot sits still until its camera sees the hive, then shoots. So the INIT screen saying `Hive visible: NO` is **normal** there. It is not tested on a robot yet. Use this one only if the partner robot plans to tip the hive: if the hive never comes up the robot keeps the pollen and parks (8 points).
 
 ### Backup Autos (4): no Pedro, no camera, just drive 24 inches in a straight line
 

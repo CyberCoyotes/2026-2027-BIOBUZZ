@@ -16,7 +16,7 @@ From Joel. I won't be at the event, so this is what you need to run these Autos,
 | Routine | Does | Est. time | Match-ready? |
 |---|---|---|---|
 | **Move Park** | Start → our loading zone. LEAVE + PARK. | ~4 s | Yes, once checked on the field |
-| **Shoot Park** | Shoot the 4 preloaded POLLEN, then park. | ~8–10 s | Yes, once checked. **Default choice.** |
+| **Shoot Park** | Shoot the 4 preloaded POLLEN, then park. **From D1 / C6 it first waits for the hive** (known risk 7). | ~8–10 s (D1 / C6: waits up to 20 s first) | Yes, once checked. **Default choice.** |
 | **3 Volley** | Shoot, flower A, shoot, flower B, shoot, park. | **~35 s** from D6/C1, less from D1/C6 | **No.** Runs past 30 s (see below). |
 
 | Start spot | Tile / wall | Robot faces |
@@ -64,6 +64,7 @@ Driver Hub names follow the pattern **`<Spot> - <Routine>`**, for example `Blue 
 4. **The flower start spots (D1 / C6) are tight.** The robot starts about ½ in from the flower. Every path from there drives straight off the wall first, and the geometry check shows it never gets closer than where it started, but it has to be placed carefully: centered in the tile, square to the wall. From these spots the robot parks facing the way it started, and shot 3 in the 3 Volley is taken from a spot a little way out (not jammed against the flower).
 5. **Shot 2 turret swing (3 Volley).** On 11/16 the turret limits changed from ±120° to −110° (right) / +180° (left). The hive is behind the robot at shot 2, so the turret now swings **left and stops at its +180° limit**, about 11° short of the hive (it can't go past the limit). The camera can't finish the aim from there, so shot 2 fires after the 3 s lock timeout, 11° off. Expect `locked at -1.0 s` for shot 2 in the run log. It may still score, since the hive forgives about 5–13°. This hasn't run on the robot: before using 3 Volley, check in STEP mode that the turret cables are OK at +180° and whether shot 2 balls go in.
 6. **Field estimates.** Field size (141.5 in), loading-zone size and hive position come from Pedro's field image and the manual, not a tape measure (issue #55 in `FieldConstants`).
+7. **D1 / C6 Shoot Park waits for the hive (issue #146).** At D1 / C6 our hive cell is down until our partner tips the hive, so shot 1 does not start until the camera has seen our hive for `HIVE_SEEN_HOLD_SECONDS` in a row. If that has not happened by `GIVE_UP_WAITING_FOR_HIVE_SECONDS` (20 s), the robot keeps the 4 pollen and parks (run log: `SKIPPED: the hive never showed up`). On the INIT screen, `Hive visible: NO` is normal for these two. **Not run on a robot yet.** The trigger is the camera seeing our tags, so on the field, with our cell down, check once that INIT really says `NO`. The 20 s is the coach's number; the park drive (about 4 s) and one shot (about 8 s) still need timing (`// TODO` next to the constant). D6 / C1 do not wait.
 
 ## Quick fixes in the pits
 
@@ -75,6 +76,8 @@ Everything adjustable is at the top of **`BiobuzzAuto.java`**. One change there 
 | Not all 4 balls leave | Raise `FEED_SECONDS` |
 | Camera slow to lock, shot fires off-target | Raise `LOCK_TIMEOUT_SECONDS` (3.0) |
 | Wants to park sooner | Lower `SKIP_ACTIONS_AFTER_SECONDS` (24) |
+| D1 / C6 gives up waiting too early or too late | `GIVE_UP_WAITING_FOR_HIVE_SECONDS` (20) |
+| D1 / C6 starts the shot on a flicker of the camera | Raise `HIVE_SEEN_HOLD_SECONDS` (0.3) |
 | Flower bar dragging | `USE_FLOWER_BAR = false` |
 | Bar too late or too early at a flower | `FLOWER_A_BAR_DOWN_INCHES` (20) / `FLOWER_B_BAR_DOWN_INCHES` (0) |
 | Not reaching into a flower / pushing it | `FLOWER_A_CREEP_INCHES` (5) / `FLOWER_B_CREEP_INCHES` (8) |
