@@ -1,66 +1,10 @@
-# BIOBUZZ TeleOp Controls: Driver and Operator
+# BIOBUZZ TeleOp Controls: Notes for the Driver and the Operator
 
-**Print pages 1 and 2 only.** Page 1 is the **driver's** table and page 2 is the **operator's** table, each on its own page. Everything after them is the explanation, for reading before practice. This sheet matches **`TeleOp - RC 1`** (`BiobuzzTeleOp.java`). If the code changes, update this sheet. The controls for every other OpMode (the test Alphas) are in `biobuzz-opmode-controls.md`. **The alliance buttons changed on 2026-11-26 (issue #136): the driver holds X (BLUE) or B (RED) for 1 second, and START no longer touches the alliance. Reprint both pages.** **Last checked against the code: 2026-11-24 (Issue #118), plus the alliance change above.** Every gamepad read in `BiobuzzTeleOp`, the dial ranges and steps, the wall shot numbers and the slow-mode speed matched both tables. The Autos you can pick before this TeleOp are on `biobuzz-driver-station-autos.md`.
+**The button tables are on two separate one-page sheets:** `biobuzz-teleop-driver-controls.md` (gamepad 1, the driver) and `biobuzz-teleop-operator-controls.md` (gamepad 2, the operator). Print one for each person. **This file is the explanation, for reading before practice.** It matches **`TeleOp - RC 1`** (`BiobuzzTeleOp.java`). If the code changes, update the two sheets and this file. The controls for every other OpMode (the test Alphas) are in `biobuzz-opmode-controls.md`. **The alliance buttons changed on 2026-11-26 (issue #136): the driver holds X (BLUE) or B (RED) for 1 second, and START no longer touches the alliance.** **Last checked against the code: 2026-11-30**, after the alliance change above (the checks of 2026-11-24, Issue #118, still hold). Fixed on 2026-11-30: the intake reverse after the gate closes is **0.25 s** (it said 0.5 s), and the turret limits are **-110 degrees (right) and +180 degrees (left)** (it said +/-120). Every gamepad read in `BiobuzzTeleOp`, the dial ranges and steps, the wall shot numbers and the slow-mode speed matched both tables. The Autos you can pick before this TeleOp are on `biobuzz-driver-station-autos.md`.
 
-**How to read the tables:** every button has a row, except the two thumbstick presses. A **—** means **nothing is assigned**, so it is free if we need a new control. **HOLD** means the action lasts only while the button is held. The other buttons are **one move per press**: holding does not repeat. Words in *italics* point to a section in the notes after the tables.
+Words in *italics* in the two sheets point to a section below.
 
-## Gamepad 1: DRIVER
-
-**Your job:** drive and run the **intake**, and **set the alliance**. The **operator fires**. The turret aims itself. **Before START:** pair with **Start + A**, then set and check the **alliance** on the screen (**hold X** = BLUE, **hold B** = RED).
-
-| Button | What it does |
-|---|---|
-| **Left Stick** | Drive forward / backward and slide (strafe) left / right |
-| **Right Stick** | Turn (push right to turn right) |
-| **A** | — |
-| **B** (HOLD) | **ALLIANCE RED:** hold for 1 second (the red button). **In SOLO MODE** it is the FORCED SHOT instead (same as the operator's B), and does **not** change the alliance |
-| **X** (HOLD) | **ALLIANCE BLUE:** hold for 1 second (the blue button). Does nothing in SOLO MODE |
-| **Y** (HOLD) | **SOLO MODE only:** lift the shooter gate (same as the operator's Y). Does nothing otherwise |
-| **Left Bumper (LB)** | **REVERSE** the intake (push balls out). Beats everything, so it always clears a jam |
-| **Right Bumper (RB)** | **INTAKE** (pull balls in). **The intake is the driver's only** |
-| **Left Trigger (LT)** (HOLD) | **SLOW MODE** (40% speed) for careful lining up |
-| **Right Trigger (RT)** (HOLD) | **Does not fire.** **SOLO MODE only:** fires a volley (same as the operator's RT) |
-| **D-pad Up** | **PRE-REV** on / off: the wheels spin without firing. Starts **OFF**. Screen says **PRE-REV ON** |
-| **D-pad Down** | — |
-| **D-pad Left** | **RE-AIM:** "the way the robot faces right now is **away from me**." Press it if the robot was turned or bumped |
-| **D-pad Right** | — |
-| **Start** | — (only for pairing: Start + A). The alliance starts **BLUE**, or the alliance of the Auto that just ran. **Check the screen** |
-| **Back** | Drive **FIELD-CENTRIC / ROBOT-CENTRIC** (same as the operator's). Starts **FIELD-CENTRIC** |
-| **Guide** (center logo) | **SOLO MODE** on / off, for a one-person match. Starts **OFF**. Screen says **SOLO MODE ON** |
-
-**Never press the physical MODE button** while driving: it swaps the D-pad and left stick (its LED lights), and the robot will not drive. If the LED is on, press MODE again. **Jam in the shooter wheels:** power off and clear it by hand. They cannot be reversed from the controllers.
-
-<div style="page-break-after: always"></div>
-
-## Gamepad 2: OPERATOR
-
-**Your job:** **fire** (RT), set the shooter speeds, move the shooter gate, force a shot when the checks are wrong (B), move the **flower picker** (the bumpers), and check the alliance on the screen (the **driver** sets it). **The intake is the driver's.** You do not aim the turret: it tracks the hive by itself. **Every button always does the same thing** (no layers). **Before START:** pair with **Start + B**, then check the **alliance** on the screen.
-
-| Button | What it does |
-|---|---|
-| **Left Stick** | — |
-| **Right Stick** | — |
-| **A** (HOLD) | **FLOAT the turret** so you can turn it by hand. Let go and it tracks the hive again |
-| **B** (HOLD) | **FORCED SHOT:** wheels on, gate **OPENED**, intake running **right now**, even if the READY checks say "not ready". Let go and the gate closes. Use it when the camera or the READY check is wrong |
-| **X** | Gate **CLOSED**. **Between volleys only** |
-| **Y** (HOLD) | Gate **LIFTED**, to push the very last ball into the flywheel. Let go: back to OPENED while feeding, CLOSED otherwise |
-| **Left Bumper (LB)** | **FLOWER PICKER DOWN** (one move per press) |
-| **Right Bumper (RB)** | **FLOWER PICKER UP** (one move per press). If both bumpers are pressed at once, **UP wins** |
-| **Left Trigger (LT)** (HOLD) | **WALL SHOT:** dumb shot from up against the wall. Turret straight ahead, fixed wheel speeds (1300 / 2600 RPM), no camera. Gate opens after 1.5 s. Let go and the gate closes |
-| **Right Trigger (RT)** (HOLD) | **FIRE a volley.** Waits until ready, then opens the gate and **keeps feeding while you hold**. Let go to end it. No one-volley limit |
-| **D-pad Up** | Flywheel target **UP** 100 RPM (range 500 to 1450) |
-| **D-pad Down** | Flywheel target **DOWN** 100 RPM |
-| **D-pad Left** | Ratio (hood wheel / flywheel) **DOWN** 0.05 (range 1.00 to 3.00) |
-| **D-pad Right** | Ratio (hood wheel / flywheel) **UP** 0.05 |
-| **Start** | — (only for pairing: Start + B). The **driver** sets the alliance (hold X or B). **Check the screen**: the wrong alliance aims at the other hive |
-| **Back** | Drive **FIELD-CENTRIC / ROBOT-CENTRIC** (same as the driver's) |
-| **Guide** (center **LOGO**) | Flywheel speed source **TABLE / DIAL**. Starts **TABLE** (the camera) |
-
-**Starts at:** flywheel **1300 RPM**, ratio **2.00** (hood wheel 2600 RPM). **X and Y at once:** CLOSED wins. **During a volley or forced shot** X does nothing. **While LT (wall shot) is held,** B and RT do nothing. **Pairing gamepad 2 while the TeleOp runs** starts a forced shot (the pairing combo holds B): pair before START. (It can no longer flip the alliance: Start is not the alliance button, issue #136.)
-
-<div style="page-break-after: always"></div>
-
-# Notes (not part of the two-page print)
+# Notes
 
 ## Setup and safety
 
@@ -88,24 +32,24 @@ The **operator fires** (gamepad 2 Right Trigger): the robot waits until it is re
 4. **There is no "one volley per press" limit.** Keep holding and the intake keeps feeding whatever comes in (3 or 4 balls is normal). Let go when the balls are gone. **Letting go at any time**, even while it is still waiting, closes the gate and stops the intake; balls not yet shot stay in the chute.
 
 - **The gate closes at the servo's top speed.** Every gate move is instant. (We tried a slow, gentle close and dropped it: the servo cannot be made slower than it is without a long walk, and we wanted a fast close.) A single ball left in the way is pushed out by the **intake reversing** for a moment (next point). Pressing STOP closes it at once.
-- **The intake REVERSES by itself after the gate closes.** Any time the gate closes from OPEN (or from LIFTED), the intake runs backward for **0.5 s** (the same from both), then stops (or goes back to whatever the driver is holding). It is a **timer, not a measurement** (a servo cannot say when the gate is shut): the number is `CLOSE_REVERSE_SECONDS` in `ShooterServoSubsystem`, so play with it on the robot. It starts the same loop the close is commanded. It happens after every volley, after an abort, and after the operator's **X** button. It does **not** happen when the gate is already closed, and it does not happen while the gate OPENS. It runs at the intake's power dial setting (starts at 100%). **While it is happening the driver's Right Bumper (intake) does nothing**; the driver's Left Bumper (reverse) is the same thing. Pressing STOP closes the gate instantly, so there is no automatic reverse then.
+- **The intake REVERSES by itself after the gate closes.** Any time the gate closes from OPEN (or from LIFTED), the intake runs backward for **0.25 s** (the same from both), then stops (or goes back to whatever the driver is holding). It is a **timer, not a measurement** (a servo cannot say when the gate is shut): the number is `CLOSE_REVERSE_SECONDS` in `ShooterServoSubsystem`, so play with it on the robot. It starts the same loop the close is commanded. It happens after every volley, after an abort, and after the operator's **X** button. It does **not** happen when the gate is already closed, and it does not happen while the gate OPENS. It runs at the intake's power dial setting (starts at 100%). **While it is happening the driver's Right Bumper (intake) does nothing**; the driver's Left Bumper (reverse) is the same thing. Pressing STOP closes the gate instantly, so there is no automatic reverse then.
 - **PRE-REV (the driver's D-pad Up)** spins the wheels while you drive to the spot. When RT is pressed the volley starts as soon as the turret is ready.
 - **No camera and TABLE mode:** the volley will not start. The operator switches to **DIAL** (gamepad 2 **LOGO**) for a shot without the camera.
 - **Clearing a jam:** the driver holds **Left Bumper** (reverse the intake). It beats the volley. When the driver lets go, the volley's feeding carries on by itself (there is no clock to run out).
 - **The flywheel RPM and the ratio stay frozen for as long as you hold RT**, so if you move to a different spot, let go and press RT again.
 
 ### The forced shot (the operator's B)
-An override for when the READY checks are wrong, for example the camera is dead or the turret says "not aimed" when it is. **HOLD B**: the wheels spin, the gate **OPENS** and the intake **runs forward right now**, without waiting for the flywheel to be at speed or the turret to be aimed. It works with RT held or not. **Let go and the gate CLOSES by itself**, with the automatic reverse (0.5 s). If RT is still held then, the volley starts over and waits for READY as normal. The screen says **FORCED SHOT**. If the flywheel is slow, the shot will be weak. The driver can force a shot with **B** too, but **only in SOLO MODE** (issue #80).
+An override for when the READY checks are wrong, for example the camera is dead or the turret says "not aimed" when it is. **HOLD B**: the wheels spin, the gate **OPENS** and the intake **runs forward right now**, without waiting for the flywheel to be at speed or the turret to be aimed. It works with RT held or not. **Let go and the gate CLOSES by itself**, with the automatic reverse (0.25 s). If RT is still held then, the volley starts over and waits for READY as normal. The screen says **FORCED SHOT**. If the flywheel is slow, the shot will be weak. The driver can force a shot with **B** too, but **only in SOLO MODE** (issue #80).
 
 ### The gate buttons (the operator's X and Y)
 **X (CLOSED) is an override** and only works **between volleys**. **Y is HOLD-to-LIFT**: the gate is LIFTED while Y is held, to push the very last ball up into the flywheel (with no ball behind it, nothing else would). OPENED is the position between LIFTED and CLOSED. **If X and Y are pressed at the same time, CLOSED wins.**
 - **While the volley is FEEDING** (RT held, the wheels at speed): hold **Y** to lift, let go and the gate goes **back to OPENED** and the volley carries on. This is the normal way to get the last ball out. Nothing closes the gate, and there is no reverse (OPENED is not a close).
-- **Between volleys:** hold **Y** to lift, let go and the gate **CLOSES**, with the automatic reverse (0.5 s).
-- **While the volley is only WAITING** (RT held, but the flywheel is not at speed or the turret is not aimed yet): hold **Y** to lift anyway (issue #92). It is an override, so a volley that is stuck waiting no longer blocks you. Let go and the gate **CLOSES** again, with the automatic reverse (0.5 s), and the volley keeps waiting. The volley does **not** feed by itself while it waits: the intake is still the driver's (Right Bumper), so the driver feeds while Y is held. If the flywheel is slow, the ball goes out weakly. If you let go of RT while still holding Y, the gate closes once: press Y again to lift. (Holding B skips the wait and runs the intake for you: see the forced shot above. Y lifts during a forced shot too.)
+- **Between volleys:** hold **Y** to lift, let go and the gate **CLOSES**, with the automatic reverse (0.25 s).
+- **While the volley is only WAITING** (RT held, but the flywheel is not at speed or the turret is not aimed yet): hold **Y** to lift anyway (issue #92). It is an override, so a volley that is stuck waiting no longer blocks you. Let go and the gate **CLOSES** again, with the automatic reverse (0.25 s), and the volley keeps waiting. The volley does **not** feed by itself while it waits: the intake is still the driver's (Right Bumper), so the driver feeds while Y is held. If the flywheel is slow, the ball goes out weakly. If you let go of RT while still holding Y, the gate closes once: press Y again to lift. (Holding B skips the wait and runs the intake for you: see the forced shot above. Y lifts during a forced shot too.)
 - **In SOLO MODE the driver's Y does the same job as the operator's Y**, with all the rules above. With SOLO MODE off, the driver's Y does nothing.
 
 ### The wall shot (the operator's Left Trigger, issue #9)
-A dumb shot from a known spot, up against the wall. The **turret goes straight ahead (0)** and the wheels run at **fixed speeds** (flywheel 1300, hood wheel 2600 RPM), with no camera and no READY checks. After a **1.5 s delay** the gate **OPENS** and the intake runs. **Let go and the gate CLOSES** (with the 0.5 s intake reverse) and the wheels go to 0 power (unless PRE-REV is on). While LT is held, B and RT do nothing. A still floats the turret. The driver has no copy of it (the driver's LT is SLOW MODE). The two speeds and the delay are still to be verified on the robot.
+A dumb shot from a known spot, up against the wall. The **turret goes straight ahead (0)** and the wheels run at **fixed speeds** (flywheel 1300, hood wheel 2600 RPM), with no camera and no READY checks. After a **1.5 s delay** the gate **OPENS** and the intake runs. **Let go and the gate CLOSES** (with the 0.25 s intake reverse) and the wheels go to 0 power (unless PRE-REV is on). While LT is held, B and RT do nothing. A still floats the turret. The driver has no copy of it (the driver's LT is SLOW MODE). The two speeds and the delay are still to be verified on the robot.
 
 ### SOLO MODE (one person)
 Press **LOGO** on gamepad 1. Now the driver's Right Trigger fires too, the driver's **Y** (hold) lifts the gate, and the driver's **B** (hold) is the forced shot (the operator's buttons still work if there is one). In a solo match **nobody can use the rest of the operator's buttons**: gate CLOSED (X), the wall shot (LT), the dials, DIAL / TABLE (gamepad 2 LOGO) and the flower picker (gamepad 2 bumpers). The **alliance buttons (hold X / B) are switched off in SOLO MODE**, because B is the forced shot there: **set the alliance BEFORE you turn SOLO MODE on** (it starts BLUE, and solo matches only happen at home on BLUE). You **can** still switch field / robot centric (**BACK**) yourself. The speed source now starts on **TABLE**, so in a solo match **the camera must see the hive before a volley will start**. If the camera cannot see it, someone has to press gamepad 2 **LOGO** to switch to **DIAL** before the match. LOGO is known to reach the Robot Controller on our controllers; the INIT screen's **BUTTON TEST** shows every button each gamepad reports if you want to check.
@@ -130,7 +74,7 @@ The turret follows the hive **all the time**, with no button held, and it also f
 - **A (hold)** floats the turret so you can turn it by hand (for example, to line it up before a match). Let go and it goes back to tracking.
 - If the camera loses the hive, the turret **holds** where it is. It does not search.
 - **Check the alliance on the screen before START.** The wrong alliance tracks the other team's hive. The **driver** fixes it: **hold X** for BLUE or **hold B** for RED, for 1 second, until the screen line changes.
-- The turret will not go past **±120 degrees** (see `TurretSubsystem`). **0 degrees** is where the turret pointed when the Control Hub powered on, because the home switch is not installed yet. Power on with the turret pointing straight ahead, or the limits will be measured from the wrong place.
+- The turret will not go past **-110 degrees (right)** or **+180 degrees (left)** (see `TurretSubsystem`). **0 degrees** is where the turret pointed when the Control Hub powered on, because the home switch is not installed yet. Power on with the turret pointing straight ahead, or the limits will be measured from the wrong place.
 
 ## Alliance and speed source
 **The alliance** is set by the **driver** (issue #136): **hold X for BLUE, hold B for RED, for 1 second** (`ALLIANCE_HOLD_SECONDS` in `BiobuzzTeleOp`; a tap does nothing, so a thumb sliding off the right stick cannot flip it). Each button **sets** the alliance, it does not toggle, so holding longer or doing it twice never flips it back. Nothing happens in **SOLO MODE** (B is the forced shot there), or while **both** buttons are held. It starts **BLUE**, or on the alliance of the Auto that just ran (it falls back to BLUE if the Auto was never STARTed, the app restarted, or more than 5 minutes passed). Only the driver has these buttons: the operator **checks** the alliance on the screen and tells the driver. START is only for pairing now.

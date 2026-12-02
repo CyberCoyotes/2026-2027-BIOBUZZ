@@ -103,7 +103,7 @@ A drive team has up to 4 students/mentors: a drive coach, up to 3 drivers, and a
 | **Human player** | Adds nectar through the LOADING ZONE only (G427): one per hive tip, or all of it once 1:00 is left (G426). Counts tips. Does not touch the robot. |
 | **Drive coach** | Watches the clock and the field, calls the PARK time, picks the OpMode and presses INIT/start for the drivers (allowed by G423). |
 
-Controls are in `biobuzz-teleop-controls.md`. Who is doing which job at each event is `[#68]`.
+Controls are in `biobuzz-teleop-driver-controls.md` and `biobuzz-teleop-operator-controls.md` (notes: `biobuzz-teleop-controls.md`). Who is doing which job at each event is `[#68]`.
 
 ## 9. Working with the partner
 

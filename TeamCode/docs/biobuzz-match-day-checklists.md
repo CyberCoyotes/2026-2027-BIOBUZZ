@@ -1,6 +1,6 @@
 # BIOBUZZ Match-Day Checklists
 
-*DRAFT. Print these. Every line is a thing that has gone wrong, or could, based on what is in this repo. Matches `TeleOp - Alpha 8` (`BiobuzzTeleOp.java`) as of 2026-11-03. When the code changes, change this file in the same pull request. Controls are in `biobuzz-teleop-controls.md`; problems are in `biobuzz-troubleshooting.md`.*
+*DRAFT. Print these. Every line is a thing that has gone wrong, or could, based on what is in this repo. Matches `TeleOp - Alpha 8` (`BiobuzzTeleOp.java`) as of 2026-11-03. When the code changes, change this file in the same pull request. Controls are in `biobuzz-teleop-driver-controls.md` and `biobuzz-teleop-operator-controls.md`; problems are in `biobuzz-troubleshooting.md`.*
 
 **Rule of thumb from `CLAUDE.md`: check the cables before the code.** Motors or sensors in the wrong port waste more time than any bug.
 
