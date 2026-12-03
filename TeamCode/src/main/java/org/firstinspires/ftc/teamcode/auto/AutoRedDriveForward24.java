@@ -17,8 +17,8 @@ import org.firstinspires.ftc.teamcode.subsystems.VisionSubsystem;
  * LEAVE = 3 points, as long as the robot is no longer touching the perimeter wall when AUTO ends.
  *
  * WHY THERE ARE FOUR OF THESE (issue #114)
- *   AutoBlueDriveForward24, AutoRedDriveForward24, AutoBlueDriveReverse24 and
- *   AutoRedDriveReverse24 are plain copies of AutoEmergencyLeave ("Drive Forward"). That is on
+ *   AutoBlueDriveForward24, AutoRedDriveForward24, AutoBlueDriveReverse12 and
+ *   AutoRedDriveReverse12 are plain copies of AutoEmergencyLeave ("Drive Forward"). That is on
  *   purpose: every file stands alone, so each one can be tuned on its own and none can break
  *   another. They differ only in the alliance, the direction, and these comments. If you fix a bug
  *   in one, fix it in the other three and in AutoEmergencyLeave too.

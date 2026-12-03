@@ -12,13 +12,13 @@ import org.firstinspires.ftc.teamcode.utils.PanelsGraphs;
 import org.firstinspires.ftc.teamcode.subsystems.VisionSubsystem;
 
 /*
- * Red - Drive Reverse 24in  (a "dumb" Auto: no Pedro, no camera, no field map)
- * RED alliance. The robot drives straight BACKWARD 24 inches and stops. That is
+ * Blue - Drive Reverse 12in  (a "dumb" Auto: no Pedro, no camera, no field map)
+ * BLUE alliance. The robot drives straight BACKWARD 12 inches and stops. That is
  * LEAVE = 3 points, as long as the robot is no longer touching the perimeter wall when AUTO ends.
  *
  * WHY THERE ARE FOUR OF THESE (issue #114)
- *   AutoBlueDriveForward24, AutoRedDriveForward24, AutoBlueDriveReverse24 and
- *   AutoRedDriveReverse24 are plain copies of AutoEmergencyLeave ("Drive Forward"). That is on
+ *   AutoBlueDriveForward24, AutoRedDriveForward24, AutoBlueDriveReverse12 and
+ *   AutoRedDriveReverse12 are plain copies of AutoEmergencyLeave ("Drive Forward"). That is on
  *   purpose: every file stands alone, so each one can be tuned on its own and none can break
  *   another. They differ only in the alliance, the direction, and these comments. If you fix a bug
  *   in one, fix it in the other three and in AutoEmergencyLeave too.
@@ -31,20 +31,20 @@ import org.firstinspires.ftc.teamcode.subsystems.VisionSubsystem;
  *   of the 3 LEAVE points.
  *
  * NO GRID REFERENCES
- *   This Auto does not care which tile or wall the robot starts on. It drives 24 inches in a
+ *   This Auto does not care which tile or wall the robot starts on. It drives 12 inches in a
  *   straight line from wherever it starts. The drive team must make sure that path is clear: no
  *   hive, no flower, no other robot.
  *
  * HOW IT WORKS
  *   It uses DriveSubsystem (the same class as the TeleOp) to drive, and PinpointSubsystem to
  *   MEASURE how far the robot has gone. No Pedro, no camera. It drives until the Pinpoint says
- *   the robot is close to 24 inches from where it started, then stops. "Close" means 24 minus
+ *   the robot is close to 12 inches from where it started, then stops. "Close" means 12 minus
  *   COAST_DISTANCE_INCHES: the robot keeps rolling a little after the wheels stop, so the Auto
  *   stops a little EARLY and lets the robot roll the rest of the way. Because it measures the
  *   distance, a weak battery or a slippery floor does not change how far it goes.
  *
  *   TWO SAFETY NETS (so a broken Pinpoint can never leave us driving forever):
- *     1. SAFETY_TIMEOUT_SECONDS: if the robot has not reached 24 inches by then, it stops anyway.
+ *     1. SAFETY_TIMEOUT_SECONDS: if the robot has not reached 12 inches by then, it stops anyway.
  *     2. If the Pinpoint is NOT READY when you press START, there is no distance to measure, so
  *        the robot drives for BACKUP_DRIVE_SECONDS instead (a timed drive). The screen says
  *        "BACKUP: timed drive" when this happens. Fix the Pinpoint if you can, but the 3 LEAVE
@@ -52,14 +52,14 @@ import org.firstinspires.ftc.teamcode.subsystems.VisionSubsystem;
  *   It does NOT park in the LOADING ZONE. Parking needs Pedro.
  *
  * WHAT IT TELLS THE TELEOP
- *   At START it saves the alliance (RED) with AutoHandoff, so the TeleOp starts on the
+ *   At START it saves the alliance (BLUE) with AutoHandoff, so the TeleOp starts on the
  *   right alliance without anyone pressing a button. (The old "Drive Forward" does not know the
  *   alliance, so after it the TeleOp always started on BLUE.)
  *   It does NOT save a heading, because this Auto does not know which wall you started on. So the
- *   TeleOp uses its own guess for field-centric driving. For RED that guess is that the
+ *   TeleOp uses its own guess for field-centric driving. For BLUE that guess is that the
  *   robot faces:
- *       UP the field map (toward the rear wall)
- *   A start with the intake against the REAR wall
+ *       DOWN the field map (toward the audience wall)
+ *   A start with the intake against the AUDIENCE wall
  *   matches that guess. If the robot started facing some other way (for example against a side
  *   wall), field-centric driving will be turned until the driver re-aims (D-pad Left, see
  *   BiobuzzTeleOp).
@@ -69,32 +69,32 @@ import org.firstinspires.ftc.teamcode.subsystems.VisionSubsystem;
  *   OpMode). Wait for "Pinpoint: READY" on the screen before you press START.
  *
  * HOW TO TUNE IT (all at the top of this file)
- *   1. Put the robot on a clear floor with 24 inches or more of room. Keep DRIVE_POWER low.
+ *   1. Put the robot on a clear floor with 12 inches or more of room. Keep DRIVE_POWER low.
  *   2. Run it and measure with a tape measure how far the robot really moved from its start. It
- *      should be 24 inches. The robot rolls on after the motors stop (the coast), so the Auto
+ *      should be 12 inches. The robot rolls on after the motors stop (the coast), so the Auto
  *      stops early by COAST_DISTANCE_INCHES. If the robot still ends up long, make
  *      COAST_DISTANCE_INCHES bigger by the amount it was over, and run again. If it ends up
- *      short, make it smaller. Leave DRIVE_DISTANCE_INCHES at 24: it is the number in the class
+ *      short, make it smaller. Leave DRIVE_DISTANCE_INCHES at 12: it is the number in the class
  *      name and the @Autonomous name. If you change DRIVE_POWER, measure again, because a
  *      faster robot rolls farther.
  *   3. Run it 5 times in a row and write the distances in
  *      TeamCode/docs/biobuzz-test-and-match-log.md.
  *   4. To check the backup, unplug the Pinpoint (or pick a robot config without it), run it, and
- *      measure. Change BACKUP_DRIVE_SECONDS until it also goes about 24 inches.
+ *      measure. Change BACKUP_DRIVE_SECONDS until it also goes about 12 inches.
  *
  * Nothing moves during INIT (rule G403). The robot only moves after START. Stop it any time with
  * the Driver Station STOP button.
  */
-@Autonomous(name = "Red - Drive Reverse 24in", group = "Auto - Red",
+@Autonomous(name = "Blue - Drive Reverse 12in", group = "Auto - Blue",
         preselectTeleOp = BiobuzzTeleOp.TELEOP_NAME)
-public class AutoRedDriveReverse24 extends OpMode {
+public class AutoBlueDriveReverse12 extends OpMode {
 
     // ------------------------------------------------------------------
     // Settings (change these to change the Auto)
     // ------------------------------------------------------------------
     // The alliance this Auto plays. It is saved for the TeleOp at START (see "WHAT IT TELLS THE
     // TELEOP" above). It does not change how the robot drives.
-    private static final VisionSubsystem.Alliance ALLIANCE = VisionSubsystem.Alliance.RED;
+    private static final VisionSubsystem.Alliance ALLIANCE = VisionSubsystem.Alliance.BLUE;
 
     // How hard to drive, from 0.0 to 1.0. Keep it low: a tall robot that stops from full speed can
     // tip, and a low power is easier to repeat. 0.30 is a starting guess.
@@ -102,14 +102,16 @@ public class AutoRedDriveReverse24 extends OpMode {
     // tune each of the four files on its own.
     private static final double DRIVE_POWER = 0.30;
 
-    // How far to drive, in inches, measured by the Pinpoint. 24 inches is clearly off the wall.
+    // How far to drive, in inches, measured by the Pinpoint. 12 inches is enough to clear the wall
+    // and short enough to stay out of a partner robot's way (issue #163: 24 was too far, and the
+    // robot backed into partners coming from the other direction).
     // Keep the path clear: by our (unmeasured) numbers the near edge of the hive frame is only
     // about 46 to 51 inches from the wall. A robot that starts against a wall ends with its far
-    // edge about 42 inches out (24 plus its 17.75 inch length), so there is not much room to spare.
+    // edge about 30 inches out (12 plus its 17.75 inch length), so there is plenty of room to spare.
     // This is where the robot should END UP, after it has finished rolling (see
-    // COAST_DISTANCE_INCHES below). The class name and the @Autonomous name both say "24in". If
+    // COAST_DISTANCE_INCHES below). The class name and the @Autonomous name both say "12in". If
     // you change this number, change both names too.
-    private static final double DRIVE_DISTANCE_INCHES = 24.0;
+    private static final double DRIVE_DISTANCE_INCHES = 12.0;
 
     // How far the robot keeps rolling after we tell the wheels to stop, in inches. The Auto stops
     // this much BEFORE DRIVE_DISTANCE_INCHES, so the robot rolls the rest of the way.
@@ -121,15 +123,15 @@ public class AutoRedDriveReverse24 extends OpMode {
     private static final double COAST_DISTANCE_INCHES = 3.7;
 
     // If the robot has not gone DRIVE_DISTANCE_INCHES after this many seconds, stop anyway. This is
-    // only a safety net for a Pinpoint that stops counting. 2.0 is a starting guess: at 0.30 power
-    // the robot should need about 1.6 seconds for 24 inches.
+    // only a safety net for a Pinpoint that stops counting. 1.2 is a starting guess: at 0.30 power
+    // the robot should need about 0.8 seconds for 12 inches.
     // TODO: time a normal run on the robot and set this a bit longer than that.
-    private static final double SAFETY_TIMEOUT_SECONDS = 2.0;
+    private static final double SAFETY_TIMEOUT_SECONDS = 1.2;
 
     // Used ONLY when the Pinpoint is not READY at START: drive this many seconds instead of a
-    // distance. 1.6 is a starting guess (copied from AutoEmergencyLeave).
-    // TODO: measure on the robot with the Pinpoint unplugged, then tune it to about 24 inches.
-    private static final double BACKUP_DRIVE_SECONDS = 1.6;
+    // distance. 0.8 is a starting guess (half of the 1.6 s that AutoEmergencyLeave uses for 24 inches).
+    // TODO: measure on the robot with the Pinpoint unplugged, then tune it to about 12 inches.
+    private static final double BACKUP_DRIVE_SECONDS = 0.8;
 
     // ------------------------------------------------------------------
     // The steps of this Auto. The robot is always in exactly one of these.

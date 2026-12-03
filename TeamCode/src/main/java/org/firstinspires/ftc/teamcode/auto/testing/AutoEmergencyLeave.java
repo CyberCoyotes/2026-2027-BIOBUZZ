@@ -20,7 +20,7 @@ import org.firstinspires.ftc.teamcode.utils.PanelsGraphs;
  * HIDDEN (2026-11-26, issue #136): this Auto does not know which alliance we are on, so after it the
  * TeleOp falls back to BLUE, and a RED team would aim at the wrong hive. The coach decided that
  * every Auto on the Driver Station must name its alliance. The four "Blue / Red - Drive Forward /
- * Reverse 24in" Autos (in auto/) are copies of this one that do. The code is all still here. To
+ * Reverse 12in" Autos (in auto/) are copies of this one that do. The code is all still here. To
  * bring it back, put // in front of the @Disabled line below and redeploy.
  *
  * WHEN TO USE IT
