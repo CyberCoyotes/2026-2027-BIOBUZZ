@@ -119,10 +119,13 @@ public class FieldConstants {
     // Written in BLUE numbers: a NEGATIVE offset moves toward the audience wall (Y = 0) and a POSITIVE
     // one moves away from it. Red is the blue pose rotated 180 degrees, so the same offset moves
     // the red robot the opposite way on the field. That is what makes it look right to the red drivers.
-    // At 8 inches the robot's center is still inside the zone (the zone is 23.6 inches wide, 11.8 each
-    // side of its middle), and PARK only needs the robot PARTLY inside the zone.
+    // 14 inches is the coach's choice (8 was too small to keep two robots apart). The zone is 23.6 inches
+    // wide, 11.8 each side of its middle, so at 14 the robot's CENTER is about 2 inches outside the zone
+    // line. The robot is 17.75 inches long along the wall, so about 6.7 inches of it is still over the
+    // zone, and PARK only needs the robot PARTLY inside the zone. That leaves little room for odometry
+    // drift toward the outside.
     // TODO (issue #172): drive it on the field and check that both side spots really still score PARK.
-    public static final double PARK_OFFSET_INCHES = 8.0;
+    public static final double PARK_OFFSET_INCHES = 14.0;
 
     // A PoseFactory makes poses (an X, a Y and a heading) from numbers in DEGREES.
     private static final PoseFactory POSE_FACTORY = PoseFactory.degrees();
