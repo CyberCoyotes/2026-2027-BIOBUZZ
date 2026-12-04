@@ -114,6 +114,16 @@ public class FieldConstants {
             - ROBOT_WIDTH_INCHES / 2.0;
     public static final double BLUE_PARK_Y_INCHES = LOADING_ZONE_CENTER_Y_INCHES;
 
+    // PARK OFFSET (issue #172): the drivers can slide the park spot along the wall during INIT so two
+    // robots do not crash in the zone. One D-pad press moves the park spot this many inches.
+    // Written in BLUE numbers: a NEGATIVE offset moves toward the audience wall (Y = 0) and a POSITIVE
+    // one moves away from it. Red is the blue pose rotated 180 degrees, so the same offset moves
+    // the red robot the opposite way on the field. That is what makes it look right to the red drivers.
+    // At 8 inches the robot's center is still inside the zone (the zone is 23.6 inches wide, 11.8 each
+    // side of its middle), and PARK only needs the robot PARTLY inside the zone.
+    // TODO (issue #172): drive it on the field and check that both side spots really still score PARK.
+    public static final double PARK_OFFSET_INCHES = 8.0;
+
     // A PoseFactory makes poses (an X, a Y and a heading) from numbers in DEGREES.
     private static final PoseFactory POSE_FACTORY = PoseFactory.degrees();
 
@@ -128,8 +138,15 @@ public class FieldConstants {
         return makePose(alliance, BLUE_WAYPOINT_X_INCHES, BLUE_WAYPOINT_Y_INCHES, BLUE_HEADING_DEGREES);
     }
 
+    // The middle of the loading zone.
     public static Pose parkPose(VisionSubsystem.Alliance alliance) {
-        return makePose(alliance, BLUE_PARK_X_INCHES, BLUE_PARK_Y_INCHES, BLUE_HEADING_DEGREES);
+        return parkPose(alliance, 0.0);
+    }
+
+    // The park spot slid along the wall by parkOffsetInches (BLUE numbers: negative = toward the
+    // audience wall, positive = away from it). 0 is the middle of the zone.
+    public static Pose parkPose(VisionSubsystem.Alliance alliance, double parkOffsetInches) {
+        return makePose(alliance, BLUE_PARK_X_INCHES, BLUE_PARK_Y_INCHES + parkOffsetInches, BLUE_HEADING_DEGREES);
     }
 
     /*

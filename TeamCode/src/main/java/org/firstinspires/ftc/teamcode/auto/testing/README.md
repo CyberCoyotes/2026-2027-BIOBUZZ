@@ -52,6 +52,8 @@ Driver Hub names follow the pattern **`<Spot> - <Routine>`**, for example `Blue 
 | X | Drive only: shots and picks become short pauses. Useful for checking paths without balls. |
 | Y | Shooting + intaking on (default) |
 
+**Park spot (issue #172) is for matches too.** D-pad on gamepad 1 during INIT: **Left / Right** slide the park spot 8 inches along the wall (`FieldConstants.PARK_OFFSET_INCHES`), **Up** goes back to the **middle** (default). Each press picks a spot, it does not add up. The numbers are blue numbers, and red is rotated 180 degrees, so the same button slides red the opposite way on the field. The `Park spot` line on the INIT screen says where the robot really goes. It does nothing after START.
+
 **After every run**, the Driver Hub keeps a run log on screen. A photo of it is the fastest way to see what happened:
 - `SHOT (locked at 1.2 s, 1250 RPM, 4 dips)`: normal shot. Dips ≈ balls fired.
 - `locked at -1.0 s`: the camera never locked, so it fired from the pre-aimed turret angle.
