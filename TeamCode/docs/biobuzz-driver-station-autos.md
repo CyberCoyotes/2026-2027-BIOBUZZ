@@ -14,14 +14,14 @@ Every Auto on the list has its alliance in the name, and is in group **Auto - Bl
  Autonomous                         (13 on the list)
  ----------------------------------------------------
  Blue - Drive Forward 24in          (group Auto - Blue)
- Blue - Drive Reverse 24in
+ Blue - Drive Reverse 12in
  Blue D1 - Move Park                [#112]
  Blue D1 - Shoot Park               [#112]
  Blue D6 - Garden D1                (new, issue #156, changed after the first test, not run on a robot since)
  Blue D6 - Move Park
  Blue D6 - Shoot Park
  Red - Drive Forward 24in           (group Auto - Red)
- Red - Drive Reverse 24in
+ Red - Drive Reverse 12in
  Red C1 - Move Park
  Red C1 - Shoot Park
  Red C6 - Move Park                 [#112]
@@ -60,8 +60,8 @@ Use these if Pedro or the Pinpoint is broken, or the robot cannot get to a path 
 |---|---|---|---|
 | **Blue - Drive Forward 24in** | Back against a wall | Drives forward 24 in | Yes, BLUE |
 | **Red - Drive Forward 24in** | Back against a wall | Drives forward 24 in | Yes, RED |
-| **Blue - Drive Reverse 24in** | **Intake** against a wall | Drives **backward** 24 in | Yes, BLUE |
-| **Red - Drive Reverse 24in** | **Intake** against a wall | Drives **backward** 24 in | Yes, RED |
+| **Blue - Drive Reverse 12in** | **Intake** against a wall | Drives **backward** 12 in | Yes, BLUE |
+| **Red - Drive Reverse 12in** | **Intake** against a wall | Drives **backward** 12 in | Yes, RED |
 
 - None of the four "24in" Autos has a tile in its name: they drive 24 inches from **wherever the robot starts**.
 - They do **not** hand the robot's heading to the TeleOp, so field-centric drive is only right after a start with the back against the rear wall (blue) or the audience wall (red), or the intake against the audience wall (blue) or the rear wall (red). Otherwise press **D-pad Left** (re-aim) in the TeleOp.
