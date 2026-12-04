@@ -119,6 +119,14 @@ import org.firstinspires.ftc.teamcode.subsystems.VisionSubsystem;
  *   X = ACTIONS OFF: DRIVE ONLY, every shot and pick is a short pause.
  *   With no buttons pressed it runs as a real match Auto: NONSTOP, ACTIONS ON. (In a match nobody
  *   can press A, so a STEP-mode Auto would stop after its first drive.)
+ *   PARK SPOT (issue #172): D-pad LEFT, RIGHT and UP slide where the robot parks along the wall, so
+ *   two robots do not crash in the loading zone. Each press PICKS a spot (it does not add up):
+ *     D-pad UP    = MIDDLE of the zone (the default).
+ *     D-pad LEFT  = FieldConstants.PARK_OFFSET_INCHES toward the audience wall (BLUE numbers).
+ *     D-pad RIGHT = FieldConstants.PARK_OFFSET_INCHES away from the audience wall (BLUE numbers).
+ *   Red is the blue pose rotated 180 degrees, so the same buttons slide the red robot the other
+ *   way on the field. That is on purpose: the red drivers face the field from the other side.
+ *   Pressing a D-pad button after START does nothing (the paths are already built).
  *
  * ONE SHOT (the same sequence as ShootAndParkAuto)
  *   PRE-AIM        : the turret turns to where the hive SHOULD be (from the pose and the hive spot).
@@ -529,6 +537,9 @@ public class BiobuzzAuto extends OpMode {
     // Picked in INIT.
     private boolean stepMode = false;   // A = true, B = false
     private boolean actionsOn = true;   // Y = true, X = false
+    // The park spot, as BLUE inches from the middle of the zone (issue #172). D-pad: Up = 0,
+    // Left = -PARK_OFFSET_INCHES (toward the audience), Right = +PARK_OFFSET_INCHES (away).
+    private double parkOffsetInches = 0.0;
 
     private AutoState autoState = AutoState.DONE;
     private int shotNumber = 0;
@@ -574,20 +585,10 @@ public class BiobuzzAuto extends OpMode {
         // Poses (BLUE numbers, turned for red by makePose).
         if (startSpot == StartSpot.MAIN) {
             startPose = makePose(START_MAIN_X_INCHES, START_MAIN_Y_INCHES, START_MAIN_HEADING_DEGREES);
-            if (routine == Routine.GARDEN_D1) {
-                // GARDEN_D1 shoots from D1 facing up, so it parks facing up too (it never turns
-                // around to park). Same spot as the other parks.
-                parkPose = makePose(FieldConstants.BLUE_PARK_X_INCHES, FieldConstants.BLUE_PARK_Y_INCHES,
-                        D1_SHOT_HEADING_DEGREES);
-            } else {
-                parkPose = FieldConstants.parkPose(alliance);
-            }
         } else {
             startPose = makePose(START_FLOWER_X_INCHES, START_FLOWER_Y_INCHES, START_FLOWER_HEADING_DEGREES);
-            // Same park spot, but facing the way the robot started (up, for blue).
-            parkPose = makePose(FieldConstants.BLUE_PARK_X_INCHES, FieldConstants.BLUE_PARK_Y_INCHES,
-                    START_FLOWER_HEADING_DEGREES);
         }
+        updateParkPose();
         flowerAPose = makePose(FLOWER_A_X_INCHES, FLOWER_A_Y_INCHES, FLOWER_A_HEADING_DEGREES);
         flowerACreepPose = poseAhead(flowerAPose, FLOWER_A_CREEP_INCHES);
         shot2Pose = poseAhead(flowerACreepPose, -SHOT_2_BACK_UP_INCHES);
@@ -666,6 +667,22 @@ public class BiobuzzAuto extends OpMode {
             actionsOn = false;
         }
 
+        // D-pad picks the park spot (issue #172). Each press PICKS a spot, it does not add up.
+        double pickedParkOffset = parkOffsetInches;
+        if (gamepad1.dpad_left) {
+            pickedParkOffset = -FieldConstants.PARK_OFFSET_INCHES;
+        } else if (gamepad1.dpad_right) {
+            pickedParkOffset = FieldConstants.PARK_OFFSET_INCHES;
+        } else if (gamepad1.dpad_up) {
+            pickedParkOffset = 0.0;
+        }
+        // The paths are built from the park pose, so they are only rebuilt when the pick changes.
+        if (pickedParkOffset != parkOffsetInches) {
+            parkOffsetInches = pickedParkOffset;
+            updateParkPose();
+            buildPaths();
+        }
+
         follower.update();
         visionSubsystem.update();
         turretSubsystem.update();   // read only, nothing moves during INIT
@@ -674,6 +691,7 @@ public class BiobuzzAuto extends OpMode {
         addSafetyTelemetry();
         telemetry.addData("Mode (A = step, B = nonstop)", stepMode ? "STEP" : "NONSTOP");
         telemetry.addData("Actions (Y = on, X = off)", actionsOn ? "ON" : "OFF: drive only");
+        telemetry.addData("Park spot (D-pad L / Up / R)", parkSpotName());
         if (actionsOn && routine != Routine.MOVE_PARK) {
             addInitCameraTelemetry();
         }
@@ -1514,6 +1532,35 @@ public class BiobuzzAuto extends OpMode {
         return new Pose(pose.x() + inches * Math.cos(pose.heading()),
                 pose.y() + inches * Math.sin(pose.heading()),
                 pose.heading());
+    }
+
+    // Sets parkPose from the park spot the drivers picked (parkOffsetInches, BLUE numbers).
+    // Only the Y changes with the pick. The heading depends on how the robot arrives, and it
+    // never turns around to park.
+    private void updateParkPose() {
+        if (startSpot == StartSpot.MAIN && routine != Routine.GARDEN_D1) {
+            // Facing down, the way the robot started.
+            parkPose = FieldConstants.parkPose(alliance, parkOffsetInches);
+        } else {
+            // GARDEN_D1 shoots from D1 facing up, and the FLOWER spot starts facing up, so both
+            // park facing up.
+            double parkHeading = (startSpot == StartSpot.MAIN)
+                    ? D1_SHOT_HEADING_DEGREES : START_FLOWER_HEADING_DEGREES;
+            parkPose = makePose(FieldConstants.BLUE_PARK_X_INCHES,
+                    FieldConstants.BLUE_PARK_Y_INCHES + parkOffsetInches, parkHeading);
+        }
+    }
+
+    // The park pick in words, for the INIT screen. It says where the robot REALLY goes on the field.
+    // A negative blue offset is toward the audience for BLUE, but red is rotated 180 degrees, so for
+    // RED the same press goes away from the audience.
+    private String parkSpotName() {
+        if (parkOffsetInches == 0.0) {
+            return "MIDDLE";
+        }
+        boolean towardAudience = (parkOffsetInches < 0.0) == (alliance == VisionSubsystem.Alliance.BLUE);
+        String direction = towardAudience ? "TOWARD AUDIENCE" : "AWAY FROM AUDIENCE";
+        return direction + " (" + Math.abs(parkOffsetInches) + " in)";
     }
 
     private void buildPaths() {
