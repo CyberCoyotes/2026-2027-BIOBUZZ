@@ -17,7 +17,9 @@ import org.firstinspires.ftc.teamcode.subsystems.VisionSubsystem;
  *   4. Parks in our loading zone.
  * If it runs out of time after the garden it skips the D1 shot and parks right away.
  * Steps 1 to 3 follow the coach's comment on issue #156 after the first field test.
- * It has not run on a robot since that change. The garden and D1 numbers are starting guesses (see
+ * Issue #167 (second field test): the curve from D6 to the wall now dips less and turns earlier, so
+ * the robot reaches the rear wall sooner and runs along it before the first POLLEN.
+ * It has not run on a robot since those changes. The garden and D1 numbers are starting guesses (see
  * the TODOs in BiobuzzAuto.java). Run it in STEP mode first (press A during INIT).
  * All the code is in BiobuzzAuto. This file only picks the alliance, the start spot and the routine.
  */

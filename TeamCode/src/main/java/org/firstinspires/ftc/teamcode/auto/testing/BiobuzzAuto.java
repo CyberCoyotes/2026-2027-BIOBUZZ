@@ -423,15 +423,32 @@ public class BiobuzzAuto extends OpMode {
     // 0, counterclockwise) while it leaves the wall. It cannot turn in place: it starts with its
     // back on the wall, and its corners would hit the wall. So the path first dips down away from
     // the wall, turns there (between TURN_START and TURN_END, as fractions of the way along the
-    // path), then rises back up to the wall and ends driving right, along it. These numbers keep the
-    // robot's corners at least 9 in from the wall during the turn and 17 in from the hive (checked
-    // by a geometry script, not on the robot).
-    private static final double TO_GARDEN_CONTROL1_X = 100.0;
-    private static final double TO_GARDEN_CONTROL1_Y = 104.0;
-    private static final double TO_GARDEN_CONTROL2_X = 104.0;
-    private static final double TO_GARDEN_CONTROL2_Y = 130.0;
-    private static final double TO_GARDEN_TURN_START_FRACTION = 0.35;
-    private static final double TO_GARDEN_TURN_END_FRACTION = 0.62;
+    // path), then rises back up to the wall and ends driving right, along it.
+    //
+    // CHANGED for issue #167. The coach's video showed the robot only reaching the wall about 36 in
+    // into the drive of about 48 in. The old curve dipped about 22 in off the wall and turned late,
+    // so it came back to the wall only at the very end (and arrived at it at a 12 degree angle,
+    // which pushed the first POLLEN instead of funneling it). The new curve:
+    //   - dips only about 16 in (control point 1 is higher and further left),
+    //   - turns EARLIER (0.20 to 0.55, not 0.35 to 0.62), so the turn is over by X 90,
+    //   - ends driving exactly ALONG the wall (control point 2 is at the same Y as the end), so
+    //     the robot is within 1.5 in of the wall from X 105 on (about 70% of the drive, it was 92%)
+    //     and has about 16 in of wall-hugging drive before the first POLLEN (it was about 7 in).
+    // The price: the robot's rear corners pass about 4.4 in from the rear wall during the turn (the
+    // old curve kept 8.3 in). The robot's real width is not exactly 16.5 in (issue #55) and the
+    // Pinpoint drifts, so a corner may brush the wall. (Checked by a geometry script, not on the
+    // robot. The hive is far away: the path stays more than 50 in from the hive's center.)
+    // TODO: check on the robot (STEP mode). Does the robot's rear corner scrape the rear wall while
+    // it turns? If yes, make the dip deeper by LOWERING CONTROL1_Y (112 gives 5.7 in of room in the
+    // turn and is still flush from X 106). Moving the turn later does NOT help: it only gives less
+    // room. Is the robot flush with the wall before the first POLLEN, and does it stop at the
+    // approach spot (the run log's "Last stop / error")?
+    private static final double TO_GARDEN_CONTROL1_X = 82.0;
+    private static final double TO_GARDEN_CONTROL1_Y = 115.0;
+    private static final double TO_GARDEN_CONTROL2_X = 88.0;
+    private static final double TO_GARDEN_CONTROL2_Y = GARDEN_Y_INCHES;
+    private static final double TO_GARDEN_TURN_START_FRACTION = 0.20;
+    private static final double TO_GARDEN_TURN_END_FRACTION = 0.55;
 
     // The D1 SHOT spot (GARDEN_D1 shot 2): in tile D1, facing up at the hive, the same way the robot
     // faces when it starts from D1.
