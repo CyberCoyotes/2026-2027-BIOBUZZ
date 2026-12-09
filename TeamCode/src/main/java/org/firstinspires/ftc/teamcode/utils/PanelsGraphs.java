@@ -70,7 +70,7 @@ public class PanelsGraphs {
     // false = nothing is sent to Panels, from any OpMode.
     // Issue #138 asks the coach to re-check this before Dec 10 (competition). To turn Panels off
     // for competition, change this ONE word to false and redeploy. Nothing else needs to change.
-    private static final boolean PANELS_ENABLED = true;
+    private static final boolean PANELS_ENABLED = false;
 
     // The Panels telemetry. null means "not sending" (the switch is false, or Panels could not start).
     private TelemetryManager panels = null;
