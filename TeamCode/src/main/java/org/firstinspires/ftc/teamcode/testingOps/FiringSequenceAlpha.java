@@ -135,7 +135,7 @@ import org.firstinspires.ftc.teamcode.subsystems.VisionSubsystem;
  *   find the intake reverse time (issue #116). The @Disabled line below is commented out with //.
  *   To hide it again, take the // off that line and redeploy.
  */
-// @Disabled
+ @Disabled
 @TeleOp(name = "Firing Sequence - Alpha", group = "Testing")
 public class FiringSequenceAlpha extends OpMode {
 
