@@ -1,6 +1,6 @@
 # BIOBUZZ TeleOp Controls: OPERATOR (Gamepad 2)
 
-**One page. Print this for the operator.** The driver's page is `biobuzz-teleop-driver-controls.md`. The explanation for both (firing sequence, SOLO MODE, tips) is in `biobuzz-teleop-controls.md`. This sheet matches **`TeleOp - RC 1`** (`BiobuzzTeleOp.java`). If the code changes, update this sheet. **Last checked against the code: 2026-11-30.** The controls for every other OpMode (the test Alphas) are in `biobuzz-opmode-controls.md`.
+**One page. Print this for the operator.** The driver's page is `biobuzz-teleop-driver-controls.md`. The explanation for both (firing sequence, SOLO MODE, tips) is in `biobuzz-teleop-controls.md`. This sheet matches **`TeleOp - RC 2`** (`BiobuzzTeleOp.java`). If the code changes, update this sheet. **Last checked against the code: 2026-11-30.** The controls for every other OpMode (the test Alphas) are in `biobuzz-opmode-controls.md`.
 
 **How to read the table:** every button has a row, except the two thumbstick presses. A **—** means **nothing is assigned**, so it is free if we need a new control. **HOLD** means the action lasts only while the button is held. The other buttons are **one move per press**: holding does not repeat. Words in *italics* point to a section in `biobuzz-teleop-controls.md` (the notes).
 

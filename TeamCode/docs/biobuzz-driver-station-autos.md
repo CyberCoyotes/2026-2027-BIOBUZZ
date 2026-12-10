@@ -8,7 +8,7 @@ The names below are copied letter for letter from the `name = "..."` text in eac
 
 ## What you pick from: 15 Autos
 
-Every Auto on the list has its alliance in the name, and is in group **Auto - Blue** or **Auto - Red**. There is no Auto without an alliance any more (issue #136). Every one loads **TeleOp - RC 1** after it ends (`preselectTeleOp`, set in one place: `BiobuzzTeleOp.TELEOP_NAME`).
+Every Auto on the list has its alliance in the name, and is in group **Auto - Blue** or **Auto - Red**. There is no Auto without an alliance any more (issue #136). Every one loads **TeleOp - RC 2** after it ends (`preselectTeleOp`, set in one place: `BiobuzzTeleOp.TELEOP_NAME`).
 
 ```
  Autonomous                         (15 on the list)
@@ -87,7 +87,7 @@ Use these if Pedro or the Pinpoint is broken, or the robot cannot get to a path 
    - Backup Autos: no alliance buttons. The alliance is in the name.
 7. **Gamepad 1 buttons during INIT are for testing only** (Pedro match Autos): **A** STEP mode (stops after every drive: **never in a match**, nobody can press A), **B** NONSTOP (the default), **X** drive only (shots become short pauses), **Y** shooting on (the default). With no buttons pressed it runs as a real match Auto.
    - **Park spot (issue #172) is the one INIT choice that IS for matches.** If your partner robot parks in the middle of the loading zone, pick a side spot during INIT with **gamepad 1's D-pad**: **Left** or **Right** slides your park 14 inches along the wall, **Up** goes back to the **middle** (the default). Each press picks a spot, it does not add up. Check the `Park spot` line on the screen, then press START. The same buttons slide **red the opposite way on the field** (on purpose, so it looks right from the red side), and the screen says where the robot really goes: `TOWARD AUDIENCE` or `AWAY FROM AUDIENCE`. This works on every Pedro match Auto that parks. It does **nothing** after START.
-8. **After the Auto:** the Driver Station loads **TeleOp - RC 1**. Check the **alliance** line. Every Auto on the list hands it over (the eleven Pedro Autos and the four "24in" Autos). If the Auto was only INIT'd and never STARTed, it shows BLUE.
+8. **After the Auto:** the Driver Station loads **TeleOp - RC 2**. Check the **alliance** line. Every Auto on the list hands it over (the eleven Pedro Autos and the four "24in" Autos). If the Auto was only INIT'd and never STARTed, it shows BLUE.
 
 ## Not on the list (hidden with `@Disabled`)
 

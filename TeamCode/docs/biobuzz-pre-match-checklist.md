@@ -1,6 +1,6 @@
 # BIOBUZZ Pre-Match Checklist
 
-**One page. Print this for the drive team.** **Check the cables before the code.** Read each line out loud. Both drivers confirm. It matches the Auto INIT screen of `BiobuzzAuto` and `TeleOp - RC 1`. The long version, with every other step, is `biobuzz-match-day-checklists.md`. If the code changes, update this sheet **and** `biobuzz-pre-match-checklist.html`, then make the `.pdf` again (open the `.html` in Chrome, Print, Save as PDF, Letter size, headers and footers off; it must stay **one page**). **Last checked against the code: 2026-12-08.**
+**One page. Print this for the drive team.** **Check the cables before the code.** Read each line out loud. Both drivers confirm. It matches the Auto INIT screen of `BiobuzzAuto` and `TeleOp - RC 2`. The long version, with every other step, is `biobuzz-match-day-checklists.md`. If the code changes, update this sheet **and** `biobuzz-pre-match-checklist.html`, then make the `.pdf` again (open the `.html` in Chrome, Print, Save as PDF, Letter size, headers and footers off; it must stay **one page**). **Last checked against the code: 2026-12-08.**
 
 **Team:** [ ] 11940  [ ] 22091  [ ] Practice bot &nbsp; **Match #:** ____ &nbsp; **Alliance:** [ ] BLUE  [ ] RED &nbsp; **Auto picked:** ______________ &nbsp; **Checked by:** ________ and ________
 

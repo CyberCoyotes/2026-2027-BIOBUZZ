@@ -33,13 +33,23 @@ The code is the source of truth. This table only tells you **where to look and w
 
 ### 2a. Firing sequence test (issue #122)
 
-*Why: the gate does not always open on time and the operator presses Y or B by hand. Two robots, TABLE mode with the camera, PRE-REV off, battery 12.5 V no load (fresh off the charger it is 13.5 to 14 V). **Write your guess before you test**, then compare. How to see the numbers: `biobuzz-panels-how-to.md`.*
+*Why: the gate does not always open on time and the operator presses Y or B by hand. Two robots, TABLE mode with the camera, STANDBY off, battery 12.5 V no load (fresh off the charger it is 13.5 to 14 V). **Write your guess before you test**, then compare. How to see the numbers: `biobuzz-panels-how-to.md`.*
 
-Test 5 volleys each, same robot, same spot: **(1)** TABLE, PRE-REV off. **(2)** TABLE, PRE-REV on (D-pad Up, wait for the wheels, then pull the trigger). **(3)** the same as (1) with a fresh battery. Copy the two `VOLLEY` lines from the log (or `Last wait` and `Last feed` in Panels) into each row.
+Test 5 volleys each, same robot, same spot: **(1)** TABLE, STANDBY off (driver D-pad Down). **(2)** TABLE, STANDBY on (driver D-pad Up, wait until the camera sees the hive and the wheels idle, then pull the trigger). **(3)** the same as (1) with a fresh battery. Copy the two `VOLLEY` lines from the log (or `Last wait` and `Last feed` in Panels) into each row.
 
 | Date | Robot | Battery V (no load) | Test (1, 2 or 3) | Flywheel RPM at the pull | Seconds to ready | Waited on (flywheel / turret / both, s) | Y or B pressed? | Flywheel low during feed | Peak amps | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|
 | | | | | | | | | | | |
+
+### 2b. STANDBY test (issue #126, TeleOp RC 2)
+
+*Why: STANDBY idles the wheels at `STANDBY_FRACTION` (0.80, a starting guess) of the shot speed so a volley does not start from 0 RPM. **Write your guess before you test**: how many seconds will it save, and how much battery will it cost? STANDBY is the same as test 2a (2) above, so do 2a first if you can. If the "flywheel only" wait is not clearly shorter with STANDBY ON, close issue #126 as not planned.*
+
+Test 5 volleys each, same robot, same spot, battery topped up: **(1)** STANDBY OFF (driver D-pad Down). **(2)** STANDBY ON (driver D-pad Up, wait until the screen says the wheels idle). Then **(3)** leave STANDBY ON and drive around for 2 minutes without firing, and write down the battery voltage before and after, and how warm the flywheel motor feels. Copy the `VOLLEY WAIT` line from the log (it says `STANDBY ON` or `off` at the pull).
+
+| Date | Robot | Test (1, 2 or 3) | STANDBY_FRACTION | Flywheel RPM at the pull | Seconds to ready | Flywheel only wait (s) | Battery V before / after | Motor warm? | Notes |
+|---|---|---|---|---|---|---|---|---|---|
+| | | | | | | | | | |
 
 ## 3. Match log
 
