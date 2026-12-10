@@ -22,14 +22,14 @@ import org.firstinspires.ftc.teamcode.subsystems.TurretSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.VisionSubsystem;
 
 /*
- * BiobuzzAuto: the ONE Auto that all 13 match Autos run. It is not on the Driver Station list by
- * itself. Each of the 13 small files (in auto/ and auto/testing/, for example AutoBlueD6ThreeVolley)
+ * BiobuzzAuto: the ONE Auto that all 15 match Autos run. It is not on the Driver Station list by
+ * itself. Each of the 15 small files (in auto/ and auto/testing/, for example AutoBlueD6ThreeVolley)
  * just picks:
  *   - ALLIANCE: BLUE or RED,
- *   - SPOT    : where the robot starts (see "THE 4 START SPOTS"),
+ *   - SPOT    : where the robot starts (see "THE 6 START SPOTS"),
  *   - ROUTINE : MOVE_PARK, SHOOT_PARK, THREE_VOLLEY or GARDEN_D1 (see "THE 4 ROUTINES").
- * Fix a bug HERE and all 13 Autos get the fix. (One small class that "extends" this one, no deeper:
- * 13 copies of 1000 lines would never stay the same.)
+ * Fix a bug HERE and all 15 Autos get the fix. (One small class that "extends" this one, no deeper:
+ * 15 copies of 1000 lines would never stay the same.)
  *
  * REAL COMPETITION FIELD, BLUE NUMBERS ONLY
  *   Every spot below is written ONCE, for BLUE. RED is the same spot turned 180 degrees around the
@@ -38,7 +38,8 @@ import org.firstinspires.ftc.teamcode.subsystems.VisionSubsystem;
  *   only the same after a 180 degree turn. Pedro's map: origin at the bottom-left corner (audience
  *   at the bottom, RED area on the left, BLUE on the right), heading 0 faces right, 90 faces up.
  *
- * THE 4 START SPOTS (all touching the wall, facing the hive, in the tile column in front of it)
+ * THE 6 START SPOTS (all touching the wall, facing the hive, in the tile column in front of it,
+ * except FLOWER_ZONE_SIDE, which is one column over)
  *   MAIN  : the start the other Autos use (FieldConstants). BLUE: tile D6, rear wall, facing down.
  *           RED: tile C1, audience wall, facing up.
  *   FLOWER: straight across the field from MAIN, in the same column, right next to our flower.
@@ -46,12 +47,18 @@ import org.firstinspires.ftc.teamcode.subsystems.VisionSubsystem;
  *           flower). RED: tile C6, rear wall, facing down (next to the rear-wall flower).
  *           Starting that close to a flower, every path from here first drives STRAIGHT off the
  *           wall before it moves sideways or turns, so it never gets closer to the flower.
+ *   FLOWER_ZONE_SIDE: the same flower as FLOWER, but the tile on the OTHER side of it: the side
+ *           toward our loading zone (issue #176). BLUE: tile E1, audience wall, facing up (the
+ *           flower is on the robot's LEFT, about half an inch away). RED: tile B6, rear wall,
+ *           facing down. It is one tile closer to the loading zone than FLOWER, so the park drive
+ *           is shorter (about 40 in instead of about 60 in). It can only do MOVE_PARK and
+ *           SHOOT_PARK: the flower paths of THREE_VOLLEY are made for the FLOWER spot.
  *
  * THE 4 ROUTINES
  *   MOVE_PARK    : drive to our LOADING ZONE (blue F2, red A5) and stop. LEAVE + PARK.
  *   SHOOT_PARK   : shoot the 4 preloaded POLLEN from the start, then MOVE_PARK.
- *                  From the FLOWER spot (blue D1, red C6) it WAITS for the hive first (see
- *                  "WAITING FOR THE HIVE" below).
+ *                  From the two FLOWER spots (blue D1 / E1, red C6 / B6) it WAITS for the hive
+ *                  first (see "WAITING FOR THE HIVE" below).
  *   THREE_VOLLEY : (BLUE numbers, red is turned 180)
  *     1. SHOT 1               : from the start spot.
  *     2. DRIVE_TO_FLOWER_A    : curve around the right side of the hive to the AUDIENCE-wall flower
@@ -99,8 +106,9 @@ import org.firstinspires.ftc.teamcode.subsystems.VisionSubsystem;
  *   straight from the garden to the loading zone (so it still parks).
  *   Estimated time: see README.md. The garden numbers are starting guesses.
  *
- * WAITING FOR THE HIVE (Shoot Park from the FLOWER spot only: blue D1, red C6; issue #146)
- *   From D1 / C6 the robot faces the AUDIENCE cell of our hive, and at the start of the match that
+ * WAITING FOR THE HIVE (Shoot Park from the two FLOWER spots only: blue D1 / E1, red C6 / B6;
+ * issues #146 and #176)
+ *   From D1 / E1 / C6 / B6 the robot faces the AUDIENCE cell of our hive, and at the start of the match that
  *   cell is DOWN. Our partner tips the hive from their side, and that raises our cell. So, instead of
  *   shooting at once, the robot sits still in the WAIT_FOR_HIVE step:
  *     - The turret is pre-aimed at the hive (the camera is ON the turret, so it can only see the hive
@@ -187,7 +195,9 @@ public class BiobuzzAuto extends OpMode {
     // ==================================================================
     // What the small Auto files pick
     // ==================================================================
-    public enum StartSpot { MAIN, FLOWER }
+    // MAIN = blue D6 / red C1. FLOWER = blue D1 / red C6. FLOWER_ZONE_SIDE = blue E1 / red B6 (the
+    // other side of the same flower, toward our loading zone). See "THE 6 START SPOTS" above.
+    public enum StartSpot { MAIN, FLOWER, FLOWER_ZONE_SIDE }
 
     public enum Routine { MOVE_PARK, SHOOT_PARK, THREE_VOLLEY, GARDEN_D1 }
 
@@ -200,6 +210,13 @@ public class BiobuzzAuto extends OpMode {
         // would drive straight through the hive, so stop right away with a clear message.
         if (routine == Routine.GARDEN_D1 && startSpot != StartSpot.MAIN) {
             throw new IllegalArgumentException("GARDEN_D1 can only start from StartSpot.MAIN");
+        }
+        // The flower paths of THREE_VOLLEY are built for the FLOWER spot (D1 / C6). From E1 / B6 the
+        // flower is on the other side of the robot, so those paths would be wrong. Stop right away.
+        if (startSpot == StartSpot.FLOWER_ZONE_SIDE
+                && routine != Routine.MOVE_PARK && routine != Routine.SHOOT_PARK) {
+            throw new IllegalArgumentException(
+                    "FLOWER_ZONE_SIDE can only do MOVE_PARK or SHOOT_PARK");
         }
         this.alliance = alliance;
         this.startSpot = startSpot;
@@ -302,8 +319,8 @@ public class BiobuzzAuto extends OpMode {
     // The most time one drive may take.
     private static final double LEG_TIMEOUT_SECONDS = 8.0;
 
-    // --- Waiting for the hive (Shoot Park from the FLOWER spot: blue D1, red C6; issue #146) ---
-    // From D1 / C6 we face the AUDIENCE cell of our hive. That cell is DOWN at the start of the
+    // --- Waiting for the hive (Shoot Park from the FLOWER spots: blue D1 / E1, red C6 / B6; issues #146, #176) ---
+    // From D1 / E1 / C6 / B6 we face the AUDIENCE cell of our hive. That cell is DOWN at the start of the
     // match, and our partner's tip raises it. Until it is up there is nothing to shoot at, so the
     // robot waits (it does NOT fire blind like it does from D6 / C1) and keeps the pollen.
     // How long the camera must see the hive WITHOUT A BREAK before we believe it (seconds). One
@@ -333,7 +350,17 @@ public class BiobuzzAuto extends OpMode {
     private static final double START_FLOWER_X_INCHES = FieldConstants.BLUE_START_X_INCHES;
     private static final double START_FLOWER_Y_INCHES = FieldConstants.ROBOT_LENGTH_INCHES / 2.0;
     private static final double START_FLOWER_HEADING_DEGREES = 90.0;
-    // PARK: our loading zone, from FieldConstants (blue F2, red A5). From the FLOWER spot the robot
+    // START, FLOWER_ZONE_SIDE spot (issue #176): tile E1, ONE TILE TO THE RIGHT of the D1 start, touching
+    // the audience wall, facing up at the hive. The audience-wall flower sits on the line between D
+    // and E, so the D1 robot has it on its RIGHT and the E1 robot has it on its LEFT. Both stand in
+    // the middle of their tile, so both are the same small gap (about half an inch) from the flower.
+    // A tile is one sixth of the field. Red is this spot turned 180 degrees: tile B6.
+    // TODO (issue #176): measure the gap to the flower with the real robot, in the pit, before using it.
+    private static final double START_ZONE_SIDE_X_INCHES =
+            START_FLOWER_X_INCHES + FieldConstants.FIELD_SIZE_INCHES / 6.0;
+    private static final double START_ZONE_SIDE_Y_INCHES = START_FLOWER_Y_INCHES;
+    private static final double START_ZONE_SIDE_HEADING_DEGREES = START_FLOWER_HEADING_DEGREES;
+    // PARK: our loading zone, from FieldConstants (blue F2, red A5). From the FLOWER spots the robot
     // parks facing up instead of down (it never turns around on the way), same spot.
 
     // FLOWER A: the audience-wall flower (its center is at X 94.3). Stop facing the audience wall,
@@ -380,6 +407,19 @@ public class BiobuzzAuto extends OpMode {
     private static final double FLOWER_TO_PARK_CONTROL1_Y = 30.0;
     private static final double FLOWER_TO_PARK_CONTROL2_X = 105.0;
     private static final double FLOWER_TO_PARK_CONTROL2_Y = 30.0;
+    // FLOWER_ZONE_SIDE start (blue E1, red B6) -> park (issue #176). The flower is on the robot's
+    // LEFT and the loading zone is to the RIGHT, so the robot only ever moves away from the flower.
+    // The first control point is straight above the start, so the robot still drives STRAIGHT off the
+    // wall first, like the D1 start. The second one is just to the right of it, so the robot climbs
+    // most of the way and then slides right into the zone, arriving at about the same angle as the
+    // D1 curve (about 17 degrees up from sideways for the middle park spot). The curve is about 40 in
+    // long, against about 60 in from D1, and it never goes left of the start or below it
+    // (a geometry check, for the middle spot and for the two side spots of issue #172).
+    // TODO (issue #176): starting guesses. Run it in STEP mode and watch the robot leave the flower.
+    private static final double ZONE_SIDE_TO_PARK_CONTROL1_X = START_ZONE_SIDE_X_INCHES;
+    private static final double ZONE_SIDE_TO_PARK_CONTROL1_Y = 30.0;
+    private static final double ZONE_SIDE_TO_PARK_CONTROL2_X = 110.0;
+    private static final double ZONE_SIDE_TO_PARK_CONTROL2_Y = 30.0;
     // FLOWER start -> flower A: up off the wall, over, and back down onto the flower, turning
     // around (90 -> 0 -> -90, clockwise) on the way. The turn waits until the robot is clear of the
     // wall (TURN_START_FRACTION) and is half done at TURN_MIDDLE_FRACTION.
@@ -497,7 +537,7 @@ public class BiobuzzAuto extends OpMode {
         GARDEN_SWEEP, GARDEN_PICK,   // GARDEN_D1 only
         DRIVE_TO_FLOWER_A, DRIVE_TO_SHOT_2, DRIVE_TO_FLOWER_B, DRIVE_TO_SHOT_3, DRIVE_TO_GARDEN,
         DRIVE_TO_PARK,
-        WAIT_FOR_HIVE,     // blue D1 / red C6 Shoot Park only: sit still until the camera sees the hive
+        WAIT_FOR_HIVE,     // blue D1 / E1, red C6 / B6 Shoot Park only: sit still until the camera sees the hive
         WAIT_FOR_BUTTON,   // STEP mode only: stopped after a drive, waiting for A
         DONE
     }
@@ -602,8 +642,11 @@ public class BiobuzzAuto extends OpMode {
         // Poses (BLUE numbers, turned for red by makePose).
         if (startSpot == StartSpot.MAIN) {
             startPose = makePose(START_MAIN_X_INCHES, START_MAIN_Y_INCHES, START_MAIN_HEADING_DEGREES);
-        } else {
+        } else if (startSpot == StartSpot.FLOWER) {
             startPose = makePose(START_FLOWER_X_INCHES, START_FLOWER_Y_INCHES, START_FLOWER_HEADING_DEGREES);
+        } else {
+            // FLOWER_ZONE_SIDE: blue E1, red B6 (issue #176).
+            startPose = makePose(START_ZONE_SIDE_X_INCHES, START_ZONE_SIDE_Y_INCHES, START_ZONE_SIDE_HEADING_DEGREES);
         }
         updateParkPose();
         flowerAPose = makePose(FLOWER_A_X_INCHES, FLOWER_A_Y_INCHES, FLOWER_A_HEADING_DEGREES);
@@ -737,7 +780,7 @@ public class BiobuzzAuto extends OpMode {
             return;
         }
         if (actionsOn && waitsForHive()) {
-            // Blue D1 / red C6: our cell is DOWN until our partner tips the hive. Wait for it.
+            // Blue D1 / E1, red C6 / B6: our cell is DOWN until our partner tips the hive. Wait for it.
             startWaitingForHive();
             return;
         }
@@ -773,7 +816,7 @@ public class BiobuzzAuto extends OpMode {
 
         // 2. Decide what to do next.
         switch (autoState) {
-            // ---------------- WAIT FOR THE HIVE (blue D1 / red C6) ----------------
+            // ---------------- WAIT FOR THE HIVE (blue D1 / E1, red C6 / B6) ----------------
             case WAIT_FOR_HIVE:
                 waitForHive();
                 break;
@@ -1121,14 +1164,17 @@ public class BiobuzzAuto extends OpMode {
     }
 
     // ==================================================================
-    // Waiting for the hive (blue D1 / red C6 Shoot Park, issue #146)
+    // Waiting for the hive (blue D1 / E1, red C6 / B6 Shoot Park, issues #146 and #176)
     // ==================================================================
 
-    // True for the FLOWER start spot (blue D1, red C6) in Shoot Park. From there we face the
-    // AUDIENCE cell of our hive, which is DOWN until our partner tips the hive, so shot 1 has to
-    // wait. (3 Volley from D1 / C6 is hidden, and has more to fix than this, so it is left out.)
+    // True for the two FLOWER start spots (blue D1 and E1, red C6 and B6) in Shoot Park. From there
+    // we face the AUDIENCE cell of our hive, which is DOWN until our partner tips the hive, so
+    // shot 1 has to wait. (3 Volley from D1 / C6 is hidden, and has more to fix than this, so it is
+    // left out.)
     private boolean waitsForHive() {
-        return startSpot == StartSpot.FLOWER && routine == Routine.SHOOT_PARK;
+        boolean startsBesideFlower = startSpot == StartSpot.FLOWER
+                || startSpot == StartSpot.FLOWER_ZONE_SIDE;
+        return startsBesideFlower && routine == Routine.SHOOT_PARK;
     }
 
     private void startWaitingForHive() {
@@ -1559,8 +1605,8 @@ public class BiobuzzAuto extends OpMode {
             // Facing down, the way the robot started.
             parkPose = FieldConstants.parkPose(alliance, parkOffsetInches);
         } else {
-            // GARDEN_D1 shoots from D1 facing up, and the FLOWER spot starts facing up, so both
-            // park facing up.
+            // GARDEN_D1 shoots from D1 facing up, and the two FLOWER spots start facing up, so all
+            // of them park facing up.
             double parkHeading = (startSpot == StartSpot.MAIN)
                     ? D1_SHOT_HEADING_DEGREES : START_FLOWER_HEADING_DEGREES;
             parkPose = makePose(FieldConstants.BLUE_PARK_X_INCHES,
@@ -1593,6 +1639,14 @@ public class BiobuzzAuto extends OpMode {
                     makePoint(TO_FLOWER_A_CONTROL1_X, TO_FLOWER_A_CONTROL1_Y),
                     makePoint(TO_FLOWER_A_CONTROL2_X, TO_FLOWER_A_CONTROL2_Y),
                     flowerAPose).constant(flowerAPose);
+        } else if (startSpot == StartSpot.FLOWER_ZONE_SIDE) {
+            // FLOWER_ZONE_SIDE start (blue E1, red B6) -> park: straight off the wall, then over to
+            // the zone, still facing up. Only this path is built: that start can only do MOVE_PARK
+            // or SHOOT_PARK, and both park from the start (the constructor checks that).
+            startToParkPath = Paths.curve(startPose,
+                    makePoint(ZONE_SIDE_TO_PARK_CONTROL1_X, ZONE_SIDE_TO_PARK_CONTROL1_Y),
+                    makePoint(ZONE_SIDE_TO_PARK_CONTROL2_X, ZONE_SIDE_TO_PARK_CONTROL2_Y),
+                    parkPose).constant(parkPose);
         } else {
             // FLOWER start -> park: straight off the wall, then over to the zone, still facing up.
             startToParkPath = Paths.curve(startPose,
@@ -1703,9 +1757,21 @@ public class BiobuzzAuto extends OpMode {
     private void addAutoNameTelemetry() {
         String tile;
         if (alliance == VisionSubsystem.Alliance.BLUE) {
-            tile = startSpot == StartSpot.MAIN ? "D6 (rear wall)" : "D1 (audience wall, by the flower)";
+            if (startSpot == StartSpot.MAIN) {
+                tile = "D6 (rear wall)";
+            } else if (startSpot == StartSpot.FLOWER) {
+                tile = "D1 (audience wall, by the flower)";
+            } else {
+                tile = "E1 (audience wall, other side of the flower)";
+            }
         } else {
-            tile = startSpot == StartSpot.MAIN ? "C1 (audience wall)" : "C6 (rear wall, by the flower)";
+            if (startSpot == StartSpot.MAIN) {
+                tile = "C1 (audience wall)";
+            } else if (startSpot == StartSpot.FLOWER) {
+                tile = "C6 (rear wall, by the flower)";
+            } else {
+                tile = "B6 (rear wall, other side of the flower)";
+            }
         }
         telemetry.addData(">>> ALLIANCE", alliance);
         telemetry.addData(">>> START", "%s, facing the hive", tile);
@@ -1728,7 +1794,7 @@ public class BiobuzzAuto extends OpMode {
         } else {
             telemetry.addData("Hive visible", "NO (the Limelight needs ~30 s after power-up)");
             if (waitsForHive()) {
-                telemetry.addLine("From D1 / C6, NO is NORMAL: our cell is down until our partner");
+                telemetry.addLine("From D1 / E1 / C6 / B6, NO is NORMAL: our cell is down until our partner");
                 telemetry.addLine("tips the hive. The robot will wait for it, then shoot.");
             }
         }
