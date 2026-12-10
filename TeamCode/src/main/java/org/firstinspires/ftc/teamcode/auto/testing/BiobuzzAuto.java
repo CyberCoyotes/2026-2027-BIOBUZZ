@@ -22,14 +22,14 @@ import org.firstinspires.ftc.teamcode.subsystems.TurretSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.VisionSubsystem;
 
 /*
- * BiobuzzAuto: the ONE Auto that all 15 match Autos run. It is not on the Driver Station list by
- * itself. Each of the 15 small files (in auto/ and auto/testing/, for example AutoBlueD6ThreeVolley)
+ * BiobuzzAuto: the ONE Auto that all 16 match Autos run. It is not on the Driver Station list by
+ * itself. Each of the 16 small files (in auto/ and auto/testing/, for example AutoBlueD6ThreeVolley)
  * just picks:
  *   - ALLIANCE: BLUE or RED,
  *   - SPOT    : where the robot starts (see "THE 6 START SPOTS"),
  *   - ROUTINE : MOVE_PARK, SHOOT_PARK, THREE_VOLLEY or GARDEN_D1 (see "THE 4 ROUTINES").
- * Fix a bug HERE and all 15 Autos get the fix. (One small class that "extends" this one, no deeper:
- * 15 copies of 1000 lines would never stay the same.)
+ * Fix a bug HERE and all 16 Autos get the fix. (One small class that "extends" this one, no deeper:
+ * 16 copies of 1000 lines would never stay the same.)
  *
  * REAL COMPETITION FIELD, BLUE NUMBERS ONLY
  *   Every spot below is written ONCE, for BLUE. RED is the same spot turned 180 degrees around the
@@ -83,8 +83,9 @@ import org.firstinspires.ftc.teamcode.subsystems.VisionSubsystem;
  *   The THREE_VOLLEY numbers (stops, creeps, curves, bar timing) are the ones tuned on the practice
  *   field with ThreeVolleyMirrorAlpha (2026-11-17), moved onto the real flowers. That plan, turned
  *   so it lands on the real blue flowers, is exactly this plan from the MAIN spot.
- *   GARDEN_D1    : (issue #156. The MAIN start spot only: tile D6 for blue. BLUE numbers, red is
- *                  turned 180, but only the blue Auto is on the Driver Station.)
+ *   GARDEN_D1    : (issue #156. The MAIN start spot only: tile D6 for blue, C1 for red. BLUE
+ *                  numbers, red is turned 180: red sweeps the bottom-left garden along the audience
+ *                  wall and takes shot 2 from tile C6. Blue D6 - Garden D1 and Red C1 - Garden C6.)
  *     1. SHOT 1               : from the start spot, like SHOOT_PARK, but FASTER (see "FASTER SHOTS"
  *                               below). The flywheel is stopped when the shot ends.
  *     2. DRIVE_TO_GARDEN      : the robot ROTATES LEFT while it leaves the wall, then drives toward
@@ -1839,7 +1840,9 @@ public class BiobuzzAuto extends OpMode {
         }
         if (routine == Routine.GARDEN_D1) {
             telemetry.addData("Garden", gardenResult);
-            telemetry.addData("Shot 2 (D1)", shotResults[1]);
+            // Shot 2 is from tile D1 for blue and C6 for red (the same spot turned 180).
+            String shot2Tile = alliance == VisionSubsystem.Alliance.BLUE ? "D1" : "C6";
+            telemetry.addData("Shot 2 (" + shot2Tile + ")", shotResults[1]);
         }
         telemetry.addData("Drives that timed out", legTimeouts);
     }
