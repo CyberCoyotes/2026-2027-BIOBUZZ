@@ -327,12 +327,16 @@ public class BiobuzzAuto extends OpMode {
     // noisy camera frame must not start a shot. Raise it if the robot shoots too early.
     private static final double HIVE_SEEN_HOLD_SECONDS = 0.3;
     // Stop waiting at this time (seconds into the Auto). No shot starts at or after it: the robot
-    // keeps the pollen and parks. The coach chose 20 s. That leaves 10 s of the 30 s Auto, and the
-    // park takes about 4 s. A shot takes about 8 s, so a hive that shows up after about 18 s cannot
-    // be finished: the SKIP_ACTIONS_AFTER_SECONDS rule (in the Time settings above) cuts that shot
-    // short at 24 s so the robot can still park.
+    // keeps the pollen and parks. The coach chose 24 s in issue #178 (it was 20 s, which left
+    // time unused). That leaves 6 s of the 30 s Auto, and the park takes about 4 s. A shot takes
+    // about 8 s, so a hive that shows up after about 18 s cannot be finished: the
+    // SKIP_ACTIONS_AFTER_SECONDS rule (in the Time settings above) cuts that shot short at 24 s so
+    // the robot can still park. That is the same second as this give-up time, so at 24 s both
+    // rules fire together (the out-of-time rule wins, see cutShortIfBusy()). Do not set this above
+    // SKIP_ACTIONS_AFTER_SECONDS: the out-of-time rule would still stop the robot at 24 s.
     // TODO (issue #146): time the park drive and one full shot on the robot.
-    private static final double GIVE_UP_WAITING_FOR_HIVE_SECONDS = 20.0;
+    // TODO (issue #178): check on the robot that a 24 s give-up still leaves time to park (30 s Auto).
+    private static final double GIVE_UP_WAITING_FOR_HIVE_SECONDS = 24.0;
 
     // What the drive does at each stop: true = Pedro HOLDS the spot, false = the motors stop.
     // false because holding made the robot shake on 2026-11-17 (see ThreeVolleyMirrorAlpha).
@@ -1458,7 +1462,12 @@ public class BiobuzzAuto extends OpMode {
 
     private void cutShortIfBusy() {
         switch (autoState) {
-            case WAIT_FOR_HIVE:   // a safety net: the give-up time comes first unless it is set past 24 s
+            case WAIT_FOR_HIVE:
+                // The give-up time (24 s) and this out-of-time rule (24 s) are the same second, and
+                // this rule runs first. No shot has started yet, so say what really happened: the
+                // hive never showed up. (Same words as waitForHive() uses.)
+                skipShot("SKIPPED: the hive never showed up (kept the pollen)");
+                break;
             case SHOT_FIND_HIVE:
             case SHOT_WAIT_FOR_SPEED:
             case SHOT_FEED_BALLS:
