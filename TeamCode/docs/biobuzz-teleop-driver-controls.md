@@ -20,7 +20,7 @@
 | **Right Bumper (RB)** | **INTAKE** (pull balls in). **The intake is the driver's only** |
 | **Left Trigger (LT)** (HOLD) | **SLOW MODE** (40% speed) for careful lining up |
 | **Right Trigger (RT)** (HOLD) | **Does not fire.** **SOLO MODE only:** fires a volley (same as the operator's RT) |
-| **D-pad Up** | **STANDBY ON:** with nobody firing, the wheels idle at 80% of the shot speed while the camera sees the hive, so the volley does not start from 0 RPM. **Starts ON**. The screen shows STANDBY ON / OFF |
+| **D-pad Up** | **STANDBY ON:** with nobody firing, the wheels idle at a flat speed (80% of the slowest table shot), so the volley does not start from 0 RPM. **Starts ON**. The screen shows STANDBY ON / OFF |
 | **D-pad Down** | **STANDBY OFF:** the wheels stop when nobody is firing. **Press it if the battery is getting low** (Up turns it back on) |
 | **D-pad Left** | **RE-AIM:** "the way the robot faces right now is **away from me**." Press it if the robot was turned or bumped |
 | **D-pad Right** | — |

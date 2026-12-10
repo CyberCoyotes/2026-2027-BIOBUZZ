@@ -50,7 +50,7 @@
 
 - [ ] Alliance correct on screen. ALWAYS-TRACK on.
 - [ ] The operator holds the **Right Trigger** to fire (one-person match: the driver presses **LOGO** for SOLO MODE first, then fires with the driver's Right Trigger). The sequence waits for the wheels and the turret by itself (the screen says **Waiting for** what is missing). It keeps feeding while held: let go when the balls are gone, and hold **Y** if the last ball needs a push.
-- [ ] Check the screen says **STANDBY ON** (it starts ON, so the wheels idle once the camera sees the hive). If the battery is getting low, press the driver's **D-pad Down** to turn it OFF (D-pad Up turns it back on).
+- [ ] Check the screen says **STANDBY ON** (it starts ON, so the wheels idle at a flat speed whenever nobody is firing). If the battery is getting low, press the driver's **D-pad Down** to turn it OFF (D-pad Up turns it back on).
 - [ ] Never more than 4 balls on the robot (G407).
 - [ ] At 1:00 left, human player may add all nectar. Our robot does not need to change anything.
 - [ ] At about 0:20 the drive coach calls the PARK time (see `biobuzz-game-strategy.md` section 6).

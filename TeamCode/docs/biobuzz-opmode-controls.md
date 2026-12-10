@@ -33,7 +33,7 @@ Two controllers. The turret **tracks the hive all the time** (ALWAYS-TRACK, alwa
 | **B** (HOLD) | **Alliance RED:** hold for 1 second (the red button). **In SOLO MODE** it is the **FORCED SHOT** instead, the same as the operator's B (issue #80), and does not change the alliance |
 | **START** | Not used in this OpMode (only for pairing: Start + A). It used to switch the alliance |
 | **BACK** | Drive **FIELD-centric / ROBOT-centric** toggle, the same as the operator's BACK |
-| **D-pad Up** / **D-pad Down** | **STANDBY** ON / OFF (Up = ON, Down = OFF): with nobody firing, the wheels idle at 80% of the shot speed while the camera sees the hive (starts ON). Down is for a low battery |
+| **D-pad Up** / **D-pad Down** | **STANDBY** ON / OFF (Up = ON, Down = OFF): with nobody firing, the wheels idle at a flat speed (80% of the slowest table shot, the camera does not matter) (starts ON). Down is for a low battery |
 | **A** | Not used. **D-pad Down / Right** are not used either |
 | **D-pad Left** | **Re-aim** (field-centric): the way the robot faces right now is "away from me". Does not touch the Pinpoint |
 
@@ -56,7 +56,7 @@ Two controllers. The turret **tracks the hive all the time** (ALWAYS-TRACK, alwa
 | **LT** (HOLD) | **WALL SHOT** (issue #9): a dumb shot from a known spot, up against the wall. The turret goes straight ahead (0) and the wheels run at fixed speeds (flywheel 1300, hood wheel 2600 RPM) with no camera and no READY checks. After 1.5 s the gate **OPENS** and the intake runs. Let go and the gate **CLOSES** (with the auto-reverse) and the wheels go back to STANDBY speed (or to 0 power when STANDBY is not running). While LT is held, B and RT do nothing. A still floats the turret. The driver's LT is SLOW MODE, so there is no SOLO MODE copy |
 | **Sticks** | Not used. The turret has no manual control, the intake is the driver's, and the shooter wheels cannot be reversed from this OpMode |
 
-**Starts at:** flywheel 1300 RPM, ratio 2.00, so the hood wheel is 2600 RPM. The screen is **minimal** (`FULL_TELEMETRY = false` in `BiobuzzTeleOp.java`): run time, the alliance, drive mode, and the basics for each mechanism (vision, odometry, shooter RPMs, gate, flower picker, intake, turret), plus the firing sequence step and what it is **Waiting for**. **SOLO MODE** shows only when ON. **STANDBY** always shows (ON, ON waiting for the camera, or OFF). Set `FULL_TELEMETRY = true` to get every diagnostic line back (loop time, the dials, **OK to shoot?**, battery, gyro, and so on).
+**Starts at:** flywheel 1300 RPM, ratio 2.00, so the hood wheel is 2600 RPM. The screen is **minimal** (`FULL_TELEMETRY = false` in `BiobuzzTeleOp.java`): run time, the alliance, drive mode, and the basics for each mechanism (vision, odometry, shooter RPMs, gate, flower picker, intake, turret), plus the firing sequence step and what it is **Waiting for**. **SOLO MODE** shows only when ON. **STANDBY** always shows (ON or OFF). Set `FULL_TELEMETRY = true` to get every diagnostic line back (loop time, the dials, **OK to shoot?**, battery, gyro, and so on).
 
 ---
 

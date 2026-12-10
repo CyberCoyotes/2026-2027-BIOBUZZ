@@ -186,8 +186,8 @@ public class FiringMonitor {
      *   turretReady     - the TeleOp's "turret aimed" answer (the same one the sequence got)
      *   readyToStart    - the TeleOp's "flywheel at speed AND turret ready" answer
      *   tableMode       - true = the flywheel speed comes from the shot table, false = the dial
-     *   standbyWanted   - did STANDBY want the wheels idling this loop? (The switch is ON and, in
-     *                     TABLE mode, the camera has the hive.) Pass it even while firing.
+     *   standbyWanted   - is the STANDBY switch ON this loop? (The wheels idle at a flat speed
+     *                     when nobody is firing, the camera does not matter.) Pass it even while firing.
      *   waitingText    - the TeleOp's words for what the volley is waiting for. Only needed while
      *                     the sequence is in WAIT_FOR_READY. Pass "" at any other time.
      * (The "Loop (ms)" graph is added by PanelsGraphs itself, so it is not passed in any more.)

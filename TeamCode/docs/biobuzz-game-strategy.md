@@ -43,7 +43,7 @@ So the most useful thing we can say to a partner before a match is: "Please just
 1. **Reload.** Get up to 4 balls (the limit, G407).
 2. **Drive to the correct side of the hive.** The raised cell flips after every tip, and it faces the other way each time (see `biobuzz-hive-apriltag-geometry.md`). The turret lets us shoot from anywhere on the right side without lining up the chassis precisely.
 3. **Aim.** The turret tracks the hive with the Limelight (ALWAYS-TRACK). The camera must see our alliance's tags, so the alliance setting has to be right.
-4. **Spin up.** STANDBY (on by default) already idles the wheels at 80% while the camera sees the hive, so there is little to spin up. Then the operator **holds the Right Trigger**. The firing sequence waits until the flywheel is at speed and the camera says the turret is aimed.
+4. **Spin up.** STANDBY (on by default) already idles the wheels at a flat speed (80% of the slowest shot), so there is less to spin up. Then the operator **holds the Right Trigger**. The firing sequence waits until the flywheel is at speed and the camera says the turret is aimed.
 5. **Shoot.** The sequence opens the gate and **keeps feeding while the operator holds the trigger** (3 or 4 balls is normal). It pauses by itself if the flywheel drops off speed or the turret leaves the hive. If the last ball needs help, the operator **holds Y** to lift it in. Let go of the trigger to stop.
 6. **Check for a tip**, then go to step 1 again, from the other side.
 

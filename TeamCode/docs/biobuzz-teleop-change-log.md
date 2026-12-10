@@ -11,21 +11,25 @@ WHAT CHANGED
   1. STANDBY REPLACES PRE-REV. Before, the wheels stopped (coasted down) whenever nobody was firing,
      so a volley without PRE-REV started from about 0 RPM and waited for the flywheel to spin up.
      Now, with nobody firing, the wheels IDLE at STANDBY_FRACTION (0.80, a starting guess marked
-     TODO) of the speed a shot would use. The Right Trigger, the forced shot and the wall shot still
-     win and run at full speed. The old full-speed PRE-REV is gone (STANDBY_FRACTION = 1.0 is the
-     same speed).
+     TODO) of the SLOWEST shot in the shot table (1250 RPM today, so 1000 RPM on the flywheel). The
+     Right Trigger, the forced shot and the wall shot still
+     win and run at full speed. The old full-speed PRE-REV is gone.
   2. BUTTONS. The driver's D-pad Up turns STANDBY ON, D-pad Down turns it OFF. Two buttons that SET
      the switch, not one toggle. It STARTS ON. (D-pad Up used to toggle PRE-REV, which started OFF.
      The driver's D-pad Down was free. The operator's D-pad Up / Down are on gamepad 2 and still
      turn the RPM dial.)
-  3. WHEN IT RUNS. TABLE mode: only while the camera sees the hive from a spot the shot table covers
-     (ShotTable.isInRange), and for TABLE_RPM_HOLD_SECONDS (1.0 s) after the camera loses it. DIAL
-     mode (the "no camera" fallback): whenever the switch is ON. The code is isStandbyWanted().
-  4. THE SCREEN always shows STANDBY: "ON (the wheels idle at 80%...)", "ON, waiting for the camera
-     to see the hive", or "OFF". (PRE-REV only showed while it was ON.)
+  3. WHEN IT RUNS. Whenever the switch is ON and nobody is firing, in TABLE mode and in DIAL mode.
+     The idle speed is FLAT: it does not use the camera, ty or the dial. (The first version only ran
+     while the camera saw the hive inside ShotTable's range. On the robot the wheels cut in and out
+     whenever the robot moved, because the camera lost the hive or ty left the range, and the idle
+     target also drifted with ty. So the camera rule was removed. ShotTable got a small
+     getLowestFlywheelRpm() so the idle speed follows the table.) The hood wheel idles at the same
+     ratio it uses in a shot.
+  4. THE SCREEN always shows STANDBY: "ON (the wheels idle at a flat 1000 RPM...)" or "OFF".
+     (PRE-REV only showed while it was ON.)
   5. FiringMonitor (utils/): the volley log and the Panels flag say STANDBY instead of PRE-REV. The
-     TeleOp passes standbyWanted worked out EVERY loop, even while firing, because on the loop the
-     trigger is pulled the wheels are already at full speed. Log line now: "At the pull: flywheel
+     TeleOp passes the switch EVERY loop, even while firing, because on the loop the trigger is
+     pulled the wheels are already at full speed. Log line now: "At the pull: flywheel
      X RPM, STANDBY ON, TABLE". The Panels flag is "STANDBY wanted (1=yes)".
   6. NOT CHANGED: ShooterSubsystem, FiringSequence, FiringSequenceAlpha (it keeps its own PRE-REV
      toggle), and the Autos' PRE_REV_FLYWHEEL_RPM (an Auto speed, not the TeleOp button).
@@ -36,8 +40,8 @@ WHAT CHANGED
      escape. STOP always stops the wheels.
 
 HOW TO CHECK IT ON THE ROBOT (see biobuzz-test-and-match-log.md, 2b)
-  - With STANDBY ON, look at the camera hive: the wheels should start idling when the camera sees
-    the hive, and stop about 1 s after it loses it. D-pad Down: they stop. D-pad Up: they come back.
+  - With STANDBY ON the wheels should idle (about 1000 RPM) whether or not the camera sees the
+    hive, and keep idling while the robot drives around. D-pad Down: they stop. D-pad Up: they come back.
   - 5 volleys with STANDBY OFF, then 5 with it ON, same spot. Compare "flywheel only" in the
     VOLLEY WAIT lines, and watch the battery. If the wait is not shorter, close issue #126.
 ```

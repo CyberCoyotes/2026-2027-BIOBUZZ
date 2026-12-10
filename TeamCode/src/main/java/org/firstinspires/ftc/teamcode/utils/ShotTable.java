@@ -133,6 +133,21 @@ public class ShotTable {
         return tyDegrees >= TY_DEGREES[0] && tyDegrees <= TY_DEGREES[lastRow];
     }
 
+    /*
+     * The LOWEST flywheel RPM in the table (the slowest shot we measured). STANDBY (issue #126)
+     * idles the wheels at a fraction of this number, so the idle speed never depends on the camera
+     * and it follows the table if we measure new spots later.
+     */
+    public double getLowestFlywheelRpm() {
+        double lowestRpm = FLYWHEEL_RPM[0];
+        for (int row = 1; row < FLYWHEEL_RPM.length; row = row + 1) {
+            if (FLYWHEEL_RPM[row] < lowestRpm) {
+                lowestRpm = FLYWHEEL_RPM[row];
+            }
+        }
+        return lowestRpm;
+    }
+
     // How many rows the table has. The test OpMode shows this on the screen.
     public int getRowCount() {
         return TY_DEGREES.length;
