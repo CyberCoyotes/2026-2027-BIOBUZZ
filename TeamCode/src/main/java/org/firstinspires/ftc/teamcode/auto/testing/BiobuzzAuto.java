@@ -359,7 +359,11 @@ public class BiobuzzAuto extends OpMode {
     // and E, so the D1 robot has it on its RIGHT and the E1 robot has it on its LEFT. Both stand in
     // the middle of their tile, so both are the same small gap (about half an inch) from the flower.
     // A tile is one sixth of the field. Red is this spot turned 180 degrees: tile B6.
-    // TODO (issue #176): measure the gap to the flower with the real robot, in the pit, before using it.
+    // Blue E1 was run on the blue field with this start spot and worked as designed (the coach's
+    // report, issue #176). Red B6 is the same spot turned 180 degrees and has NOT run: we only have
+    // a blue-sided field.
+    // TODO (issue #176): the first time a red field is available, run Red B6 in STEP mode and check
+    // that it starts with the flower on its left and drives away from it.
     private static final double START_ZONE_SIDE_X_INCHES =
             START_FLOWER_X_INCHES + FieldConstants.FIELD_SIZE_INCHES / 6.0;
     private static final double START_ZONE_SIDE_Y_INCHES = START_FLOWER_Y_INCHES;
@@ -419,7 +423,9 @@ public class BiobuzzAuto extends OpMode {
     // D1 curve (about 17 degrees up from sideways for the middle park spot). The curve is about 40 in
     // long, against about 60 in from D1, and it never goes left of the start or below it
     // (a geometry check, for the middle spot and for the two side spots of issue #172).
-    // TODO (issue #176): starting guesses. Run it in STEP mode and watch the robot leave the flower.
+    // Blue E1 ran with these two control points and worked as designed (the coach's report, issue
+    // #176). Red B6 uses the same numbers turned 180 degrees by makePoint(), and has not run on a
+    // red field yet.
     private static final double ZONE_SIDE_TO_PARK_CONTROL1_X = START_ZONE_SIDE_X_INCHES;
     private static final double ZONE_SIDE_TO_PARK_CONTROL1_Y = 30.0;
     private static final double ZONE_SIDE_TO_PARK_CONTROL2_X = 110.0;
