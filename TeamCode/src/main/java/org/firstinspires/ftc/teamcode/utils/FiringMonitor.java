@@ -24,8 +24,8 @@ import org.firstinspires.ftc.teamcode.subsystems.VisionSubsystem;
  *        "VOLLEY WAIT: ..."  how long the volley waited for the green light, and WHAT it waited on:
  *                            the flywheel only, the turret only, or both. It also says how fast the
  *                            flywheel was going when the trigger was pulled (a flywheel that starts
- *                            from 0 RPM needs seconds to spin up, PRE-REV avoids that), whether
- *                            PRE-REV was on, TABLE or DIAL, and the battery.
+ *                            from 0 RPM needs seconds to spin up, STANDBY avoids that), whether
+ *                            STANDBY was idling the wheels, TABLE or DIAL, and the battery.
  *        "VOLLEY FEED: ..."  how the feed went: how long, how many flywheel dips (about one per ball),
  *                            how long the intake was paused, and the lowest flywheel RPM and battery
  *                            voltage during the feed.
@@ -55,7 +55,7 @@ import org.firstinspires.ftc.teamcode.subsystems.VisionSubsystem;
  * updated, so every answer is fresh. It must come AFTER panelsGraphs.beginLoop() and BEFORE
  * panelsGraphs.send(), because the graph numbers go out through PanelsGraphs):
  *   firingMonitor.update(fireHeld, forcedShotHeld, liftHeld, turretReady, readyToStart,
- *                        tableMode, preRevOn, waitingText);
+ *                        tableMode, standbyWanted, waitingText);
  *
  * WHY IT DOES NOT TALK TO PANELS ITSELF: PanelsGraphs is the ONLY file that uses the Panels
  * library. Panels throws away a second update() in the same loop, so two classes must not each
