@@ -1,17 +1,17 @@
 # BIOBUZZ Autons on the Driver Station
 
-**Print this and keep it by the Driver Station.** **Page 1** is the list you pick from, with what each Auto does. **Page 2** is the check before a match, the Autos that are hidden, and what is still open. **Checked against the code on 2026-11-24 (Issue #118), then plain Drive Forward was hidden on 2026-11-26 (Issue #136), then `Blue D6 - Garden D1` was added on 2026-11-27 (Issue #156).**
+**Print this and keep it by the Driver Station.** **Page 1** is the list you pick from, with what each Auto does. **Page 2** is the check before a match, the Autos that are hidden, and what is still open. **Checked against the code on 2026-11-24 (Issue #118), then plain Drive Forward was hidden on 2026-11-26 (Issue #136), then `Blue D6 - Garden D1` was added on 2026-11-27 (Issue #156), then `Blue E1 - Shoot Park` and `Red B6 - Shoot Park` were added on 2026-12-10 (Issue #176).**
 
 The names below are copied letter for letter from the `name = "..."` text in each `@Autonomous` line, so what you see on the Driver Station should match them exactly.
 
 **About the order:** we expect the Driver Station to sort the Autonomous list by **group, then name** (see the groups below), so the **Blue** Autos come first, then the **Red** Autos. The real Driver Station app has not been checked: **look at the real screen once. If the order is different, fix it here.** (Groups were changed on 2026-11-26, issue #136.)
 
-## What you pick from: 13 Autos
+## What you pick from: 15 Autos
 
 Every Auto on the list has its alliance in the name, and is in group **Auto - Blue** or **Auto - Red**. There is no Auto without an alliance any more (issue #136). Every one loads **TeleOp - RC 1** after it ends (`preselectTeleOp`, set in one place: `BiobuzzTeleOp.TELEOP_NAME`).
 
 ```
- Autonomous                         (13 on the list)
+ Autonomous                         (15 on the list)
  ----------------------------------------------------
  Blue - Drive Forward 24in          (group Auto - Blue)
  Blue - Drive Reverse 12in
@@ -20,8 +20,10 @@ Every Auto on the list has its alliance in the name, and is in group **Auto - Bl
  Blue D6 - Garden D1                (new, issue #156, path to the garden changed in #167, not run on a robot since)
  Blue D6 - Move Park
  Blue D6 - Shoot Park
+ Blue E1 - Shoot Park                (new, issue #176, not run on a robot yet)
  Red - Drive Forward 24in           (group Auto - Red)
  Red - Drive Reverse 12in
+ Red B6 - Shoot Park                (new, issue #176, not run on a robot yet)
  Red C1 - Move Park
  Red C1 - Shoot Park
  Red C6 - Move Park                 [#112]
@@ -30,7 +32,7 @@ Every Auto on the list has its alliance in the name, and is in group **Auto - Bl
 
 **`[#112]` means the coach flagged it "Remove or fix heading" and has not decided yet.** Do not pick one of those for a match until #112 is settled.
 
-### Match Autos (9): the robot follows a path with Pedro Pathing
+### Match Autos (11): the robot follows a path with Pedro Pathing
 
 Pick the one for **our alliance and the tile we start on**. Wrong alliance means it aims at the other hive and parks on the wrong side. Blue parks in the blue loading zone (F2), red in the red loading zone (A5).
 
@@ -45,11 +47,13 @@ Pick the one for **our alliance and the tile we start on**. Wrong alliance means
 | **Blue D1 - Shoot Park** `[#112]` | Tile D1 (same) | up, at the hive | **Waits for our partner to tip the hive**, then shoots 4 and parks. No hive by 20 s: keeps the pollen and parks | **8**, plus shots | waits up to 20 s, then about 4 s to park (about 8 to 10 s once the hive shows) |
 | **Red C6 - Move Park** `[#112]` | Tile C6, rear wall, next to the red flower | down, at the hive | Same idea as Blue D1, turned 180 degrees | **8** | about 4 s |
 | **Red C6 - Shoot Park** `[#112]` | Tile C6 (same) | down, at the hive | **Waits for our partner to tip the hive**, then shoots 4 and parks. No hive by 20 s: keeps the pollen and parks | **8**, plus shots | waits up to 20 s, then about 4 s to park (about 8 to 10 s once the hive shows) |
+| **Blue E1 - Shoot Park** (new) | Tile E1, audience wall, **one tile to the right of D1**, with the blue flower on the robot's **left** (about half an inch away) | up, at the hive | The same as Blue D1 - Shoot Park: **waits for our partner to tip the hive**, then shoots 4 and parks. No hive by 20 s: keeps the pollen and parks. The park drive is shorter than from D1 (about 40 in instead of about 60 in) | **8**, plus shots | waits up to 20 s, then a park drive a bit shorter than D1's 4 s (not timed) |
+| **Red B6 - Shoot Park** (new) | Tile B6, rear wall, **one tile to the left of C6**, with the red flower on the robot's **left** (about half an inch away) | down, at the hive | Blue E1 - Shoot Park turned 180 degrees | **8**, plus shots | same as Blue E1 |
 
 - **Default choice: `Shoot Park` from D6 (blue) or C1 (red).** If the shooter or camera is broken but driving works, pick `Move Park`.
 - The time numbers are estimates from a simulation (`auto/testing/README.md`). **How many balls it takes to tip the hive is still unknown**, so a tip is a bonus, not a promise (`biobuzz-auto-strategy.md`, section 4).
-- The D1 and C6 starts are tight: the robot starts about half an inch from a flower. Place it centered in the tile and square to the wall.
-- **D1 and C6 `Shoot Park` wait for the hive (issue #146).** From those tiles the robot faces the audience cell of our hive, which is down until our partner tips the hive. The robot sits still until its camera sees the hive, then shoots. So the INIT screen saying `Hive visible: NO` is **normal** there. It is not tested on a robot yet. Use this one only if the partner robot plans to tip the hive: if the hive never comes up the robot keeps the pollen and parks (8 points).
+- The D1, C6, E1 and B6 starts are tight: the robot starts about half an inch from a flower. Place it centered in the tile and square to the wall. **E1 and B6 are on the other side of the same flower as D1 and C6**, so the flower is on the robot's left, not its right.
+- **D1, C6, E1 and B6 `Shoot Park` wait for the hive (issue #146, and #176 for E1 and B6).** From those tiles the robot faces the audience cell of our hive, which is down until our partner tips the hive. The robot sits still until its camera sees the hive, then shoots. So the INIT screen saying `Hive visible: NO` is **normal** there. It is not tested on a robot yet. Use this one only if the partner robot plans to tip the hive: if the hive never comes up the robot keeps the pollen and parks (8 points).
 - **`Blue D6 - Garden D1` is new (issue #156) and has not run on a robot since it was changed after the first test** (and its curve from D6 to the wall was changed again in issue #167, so the robot reaches the rear wall sooner and its rear corners pass about 4.4 in from the wall in the first turn: watch that in STEP mode) (the coach's comment on #156: shoot the 4th POLLEN faster, rotate left and run along the rear wall into the garden, rev the flywheel to 1200 RPM after leaving it). It starts the same way as `Blue D6 - Shoot Park`. The garden approach and the D1 shot spot are **starting guesses** (the `TODO`s in `BiobuzzAuto.java`: `GARDEN_WALL_GAP_INCHES`, `GARDEN_APPROACH_X_INCHES`, `GARDEN_CORNER_GAP_INCHES`, `GARDEN_PICK_SECONDS`, `GARDEN_INTAKE_ON_INCHES`, `GARDEN_FEED_SECONDS`, `D1_SHOT_X_INCHES`, `D1_SHOT_Y_INCHES`). **Run it in STEP mode on the practice field first** (press A during INIT). The shot from D1 needs the camera to see the blue hive from the audience side: if it never locks, the shot fires from the pre-aim angle at 1300 RPM. The rules allow a robot to hold **4 balls at most** (G407), so shot 1 has to empty the robot before the garden. Only blue is on the list: red would be the same Auto turned 180 degrees (garden in the bottom-left corner, D1 shot from tile C6), one small file away.
 
 ### Backup Autos (4): no Pedro, no camera, just drive 24 inches in a straight line
@@ -83,7 +87,7 @@ Use these if Pedro or the Pinpoint is broken, or the robot cannot get to a path 
    - Backup Autos: no alliance buttons. The alliance is in the name.
 7. **Gamepad 1 buttons during INIT are for testing only** (Pedro match Autos): **A** STEP mode (stops after every drive: **never in a match**, nobody can press A), **B** NONSTOP (the default), **X** drive only (shots become short pauses), **Y** shooting on (the default). With no buttons pressed it runs as a real match Auto.
    - **Park spot (issue #172) is the one INIT choice that IS for matches.** If your partner robot parks in the middle of the loading zone, pick a side spot during INIT with **gamepad 1's D-pad**: **Left** or **Right** slides your park 14 inches along the wall, **Up** goes back to the **middle** (the default). Each press picks a spot, it does not add up. Check the `Park spot` line on the screen, then press START. The same buttons slide **red the opposite way on the field** (on purpose, so it looks right from the red side), and the screen says where the robot really goes: `TOWARD AUDIENCE` or `AWAY FROM AUDIENCE`. This works on every Pedro match Auto that parks. It does **nothing** after START.
-8. **After the Auto:** the Driver Station loads **TeleOp - RC 1**. Check the **alliance** line. Every Auto on the list hands it over (the eight Pedro Autos and the four "24in" Autos). If the Auto was only INIT'd and never STARTed, it shows BLUE.
+8. **After the Auto:** the Driver Station loads **TeleOp - RC 1**. Check the **alliance** line. Every Auto on the list hands it over (the eleven Pedro Autos and the four "24in" Autos). If the Auto was only INIT'd and never STARTed, it shows BLUE.
 
 ## Not on the list (hidden with `@Disabled`)
 
@@ -104,8 +108,8 @@ The code is all still here. To bring one back, put `//` in front of its `@Disabl
 Under `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/`:
 
 - **`auto/`**: the four `24in` Autos, and `Move Park` and `Shoot Park` from **Blue D6** and **Red C1**.
-- **`auto/testing/`**: `BiobuzzAuto` (the engine the Pedro Autos share: **do not delete this folder**), the **Blue D1** and **Red C6** Autos, **Blue D6 - Garden D1** (`AutoBlueD6GardenD1`), and the hidden Autos: the 3 Volley ones, `Leave and Park`, and plain **Drive Forward** (`AutoEmergencyLeave`).
-- **A folder named `testing` does not hide an Auto.** Only `@Disabled` does. Today **Blue D1, Red C6 and Blue D6 - Garden D1 are in `auto/testing/` and are still on the Driver Station list.**
+- **`auto/testing/`**: `BiobuzzAuto` (the engine the Pedro Autos share: **do not delete this folder**), the **Blue D1** and **Red C6** Autos, **Blue E1 - Shoot Park** and **Red B6 - Shoot Park** (`AutoBlueE1ShootPark`, `AutoRedB6ShootPark`), **Blue D6 - Garden D1** (`AutoBlueD6GardenD1`), and the hidden Autos: the 3 Volley ones, `Leave and Park`, and plain **Drive Forward** (`AutoEmergencyLeave`).
+- **A folder named `testing` does not hide an Auto.** Only `@Disabled` does. Today **Blue D1, Red C6, Blue E1, Red B6 and Blue D6 - Garden D1 are in `auto/testing/` and are still on the Driver Station list.**
 
 ## Open items that change this sheet
 
@@ -115,10 +119,10 @@ Under `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/`:
 
 ## Keeping this sheet true (Issue #118)
 
-The code is the source of truth. This command lists every Auto that is **not** hidden. It should print the same names as page 1 (13 today):
+The code is the source of truth. This command lists every Auto that is **not** hidden. It should print the same names as page 1 (15 today):
 
 ```bash
 grep -L "^@Disabled" $(grep -rl "^@Autonomous" TeamCode/src) | xargs grep -h -A1 "^@Autonomous" | grep -o 'name = "[^"]*"'
 ```
 
-If a name, the count, or `preselectTeleOp` changes, update this sheet, the Autos in `ARCHITECTURE.md` section 2, and `biobuzz-auto-strategy.md`. More about the 13 Pedro Autos (what they do, risks, quick fixes in the pits): `../src/main/java/org/firstinspires/ftc/teamcode/auto/testing/README.md`. The TeleOp buttons are in `biobuzz-teleop-driver-controls.md` and `biobuzz-teleop-operator-controls.md`.
+If a name, the count, or `preselectTeleOp` changes, update this sheet, the Autos in `ARCHITECTURE.md` section 2, and `biobuzz-auto-strategy.md`. More about the Pedro Autos (what they do, risks, quick fixes in the pits): `../src/main/java/org/firstinspires/ftc/teamcode/auto/testing/README.md`. The TeleOp buttons are in `biobuzz-teleop-driver-controls.md` and `biobuzz-teleop-operator-controls.md`.
