@@ -416,6 +416,11 @@ public class BiobuzzTeleOp extends OpMode {
     // the log), and watch the battery, then raise or lower this.
     private static final double STANDBY_FRACTION = 0.80;
 
+    // STANDBY (issue #126): does TeleOp START with STANDBY on? This is the one line to change.
+    // true = the wheels idle from the first loop. false = they stay at 0 until the driver presses
+    // D-pad Up. The INIT screen follows this switch, so nothing else needs to change.
+    private static final boolean STANDBY_STARTS_ON = true;
+
     // How much the turret FOLLOWS the robot's spin while it is auto-aligning.
     // On its own, auto-align only pushes once the turret is already off target, so a spinning
     // robot always gets ahead of it. This adds a push the OPPOSITE way to the driver's turn, so
@@ -524,9 +529,9 @@ public class BiobuzzTeleOp extends OpMode {
     private FiringMonitor firingMonitor;
 
     // STANDBY (issue #126): is the idle spin switched ON? The driver's D-pad Up turns it ON and
-    // D-pad Down turns it OFF. It starts ON. (The camera does not matter: ON means the wheels idle
+    // D-pad Down turns it OFF. It starts as STANDBY_STARTS_ON says. (The camera does not matter: ON means the wheels idle
     // whenever nobody is firing.)
-    private boolean standbyOn = true;
+    private boolean standbyOn = STANDBY_STARTS_ON;
 
     // SOLO MODE (gamepad1 LOGO): for a match with ONE person. false (the start) = only the OPERATOR's
     // Right Trigger fires. true = the driver's Right Trigger fires too.
@@ -668,7 +673,8 @@ public class BiobuzzTeleOp extends OpMode {
         if (soloMode) {
             telemetry.addLine("Y (HOLD) = gate LIFTED, SOLO MODE only (to push the last ball in)");
         }
-        telemetry.addLine("D-pad Up = STANDBY ON, D-pad Down = STANDBY OFF (the wheels idle without firing). It starts ON");
+        telemetry.addLine("D-pad Up = STANDBY ON, D-pad Down = STANDBY OFF (the wheels idle without firing). It starts "
+                + (STANDBY_STARTS_ON ? "ON" : "OFF"));
         telemetry.addLine(String.format("HOLD X = alliance BLUE   HOLD B = alliance RED   (%.1f s, not in SOLO MODE)",
                 ALLIANCE_HOLD_SECONDS));
         telemetry.addLine("BACK = drive FIELD-CENTRIC / ROBOT-CENTRIC");
@@ -866,7 +872,7 @@ public class BiobuzzTeleOp extends OpMode {
      *   D-pad Down -> STANDBY OFF (for example when the battery is getting low)
      * Each button SETS the switch, it does not toggle, so pressing the same one twice changes
      * nothing. (Both cannot be pressed at once on a D-pad.) It does not touch the gate or the
-     * intake. It starts ON.
+     * intake. It starts as STANDBY_STARTS_ON says (ON for now).
      */
     private void checkStandbyButtons() {
         if (gamepad1.dpad_up) {
@@ -1955,7 +1961,7 @@ public class BiobuzzTeleOp extends OpMode {
         } else if (FULL_TELEMETRY) {
             telemetry.addData("SOLO MODE (gamepad1 LOGO)", "off (only the operator's Right Trigger fires)");
         }
-        // STANDBY is always shown. It starts ON, so the driver must be able to see when it has been
+        // STANDBY is always shown. It usually starts ON, so the driver must be able to see when it has been
         // turned OFF (a low battery is the usual reason).
         if (!standbyOn) {
             telemetry.addData("STANDBY (driver D-pad Up = ON, Down = OFF)", "OFF  (the wheels stop when nobody is firing)");
