@@ -2,6 +2,50 @@
 
 *This text used to be the top of `BiobuzzTeleOp.java`. It was moved here, unchanged, so the file's header can describe how the TeleOp works **right now**. Each entry is what the code did when that Alpha was written: later Alphas may have replaced it (for example, the gentle gate close in Alpha 13 was removed later). When something here and the code disagree, the code wins. The current button map is in `biobuzz-teleop-driver-controls.md` and `biobuzz-teleop-operator-controls.md`.*
 
+## STANDBY: THE WHEELS IDLE SO A VOLLEY DOES NOT START FROM 0 RPM (issue [#126], "TeleOp - RC 2")
+
+*The screen name changes from "TeleOp - RC 1" to **"TeleOp - RC 2"**: STANDBY is a NEW FEATURE, not a bug fix, so the coach asked for a new RC name (2026-12-10). **Not tested on the robot yet.** Per the release names in ARCHITECTURE.md, a Stable TeleOp needs a full practice with no code changes, so that clock starts over with RC 2.*
+
+```text
+WHAT CHANGED
+  1. STANDBY REPLACES PRE-REV. Before, the wheels stopped (coasted down) whenever nobody was firing,
+     so a volley without PRE-REV started from about 0 RPM and waited for the flywheel to spin up.
+     Now, with nobody firing, the wheels IDLE at STANDBY_FRACTION (0.80, a starting guess marked
+     TODO) of the SLOWEST shot in the shot table (1250 RPM today, so 1000 RPM on the flywheel). The
+     Right Trigger, the forced shot and the wall shot still
+     win and run at full speed. The old full-speed PRE-REV is gone.
+  2. BUTTONS. The driver's D-pad Up turns STANDBY ON, D-pad Down turns it OFF. Two buttons that SET
+     the switch, not one toggle. It STARTS ON. (D-pad Up used to toggle PRE-REV, which started OFF.
+     The driver's D-pad Down was free. The operator's D-pad Up / Down are on gamepad 2 and still
+     turn the RPM dial.)
+  3. WHEN IT RUNS. Whenever the switch is ON and nobody is firing, in TABLE mode and in DIAL mode.
+     The idle speed is FLAT: it does not use the camera, ty or the dial. (The first version only ran
+     while the camera saw the hive inside ShotTable's range. On the robot the wheels cut in and out
+     whenever the robot moved, because the camera lost the hive or ty left the range, and the idle
+     target also drifted with ty. So the camera rule was removed. ShotTable got a small
+     getLowestFlywheelRpm() so the idle speed follows the table.) The hood wheel idles at the same
+     ratio it uses in a shot.
+  4. THE SCREEN always shows STANDBY: "ON (the wheels idle at a flat 1000 RPM...)" or "OFF".
+     (PRE-REV only showed while it was ON.)
+  5. FiringMonitor (utils/): the volley log and the Panels flag say STANDBY instead of PRE-REV. The
+     TeleOp passes the switch EVERY loop, even while firing, because on the loop the trigger is
+     pulled the wheels are already at full speed. Log line now: "At the pull: flywheel
+     X RPM, STANDBY ON, TABLE". The Panels flag is "STANDBY wanted (1=yes)".
+  6. NOT CHANGED: ShooterSubsystem, FiringSequence, FiringSequenceAlpha (it keeps its own PRE-REV
+     toggle), and the Autos' PRE_REV_FLYWHEEL_RPM (an Auto speed, not the TeleOp button).
+  7. WHY IT IS SAFE TO GO FROM STANDBY TO FULL SPEED: ShooterSubsystem.setTargetRpms() clears the
+     "at speed" flags when the target changes, and the shooter block runs BEFORE the firing sequence
+     in the same loop, so a volley can never start on the standby speed.
+  8. THE COST: a spinning flywheel drains the battery and warms the motor. D-pad Down is the
+     escape. STOP always stops the wheels.
+
+HOW TO CHECK IT ON THE ROBOT (see biobuzz-test-and-match-log.md, 2b)
+  - With STANDBY ON the wheels should idle (about 1000 RPM) whether or not the camera sees the
+    hive, and keep idling while the robot drives around. D-pad Down: they stop. D-pad Up: they come back.
+  - 5 volleys with STANDBY OFF, then 5 with it ON, same spot. Compare "flywheel only" in the
+    VOLLEY WAIT lines, and watch the battery. If the wait is not shorter, close issue #126.
+```
+
 ## PANELS GRAPHS ON BY DEFAULT, THROUGH PanelsGraphs (issue [#138], no new Alpha number)
 
 *The screen name stays "TeleOp - Alpha 15": nothing the driver or operator does has changed, and the Driver Station screen is unchanged (Panels has its own screen). Compiled against the real FTC SDK 12.0.0 and Panels jars on a laptop, and `PanelsGraphs` was run against the real Panels `TelemetryManager` in a throwaway test. **Not built with Gradle and not run on a robot.***

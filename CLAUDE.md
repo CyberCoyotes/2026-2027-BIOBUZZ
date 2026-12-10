@@ -78,8 +78,8 @@ These cost us time before, so don't repeat them:
 - `TeamCode/docs/biobuzz-robot-design.md`: current robot concept (turret shooter + Limelight), build order, and open decisions
 - `TeamCode/docs/biobuzz-auto-strategy.md`: Autonomous plan (the build ladder A-0 to A-5), what AUTO is worth, and facts still needed
 - `TeamCode/docs/biobuzz-driver-station-autos.md`: printable list of the Autonomous OpModes as they appear on the Driver Station, what each does, and which are hidden (kept current by Issue #118)
-- `TeamCode/docs/biobuzz-teleop-driver-controls.md`: printable one-page driver (gamepad 1) button table for `TeleOp - RC 1` (kept current by Issue #118)
-- `TeamCode/docs/biobuzz-teleop-operator-controls.md`: printable one-page operator (gamepad 2) button table for `TeleOp - RC 1` (kept current by Issue #118)
+- `TeamCode/docs/biobuzz-teleop-driver-controls.md`: printable one-page driver (gamepad 1) button table for `TeleOp - RC 2` (kept current by Issue #118)
+- `TeamCode/docs/biobuzz-teleop-operator-controls.md`: printable one-page operator (gamepad 2) button table for `TeleOp - RC 2` (kept current by Issue #118)
 - `TeamCode/docs/biobuzz-teleop-controls.md`: the notes behind both button tables (firing sequence, SOLO MODE, alliance, dials, tips)
 - `TeamCode/docs/biobuzz-opmode-controls.md`: the buttons for every TeleOp and test OpMode, including the hidden ones
 - `TeamCode/docs/pedro-setup-and-auto-guide.md`: Pedro Pathing 3 robot setup, tuning order, and the rules for writing every Pedro Auto

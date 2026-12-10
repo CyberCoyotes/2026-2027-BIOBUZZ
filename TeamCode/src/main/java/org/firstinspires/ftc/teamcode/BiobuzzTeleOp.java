@@ -27,7 +27,7 @@ import org.firstinspires.ftc.teamcode.subsystems.VisionSubsystem;
 import java.util.List;
 
 /*
- * TeleOp RC 1 (the Driver Station name is TELEOP_NAME, below)
+ * TeleOp RC 2 (the Driver Station name is TELEOP_NAME, below)
  * An iterative OpMode with TWO controllers:
  *   gamepad1 = the DRIVER: drives the robot, runs the INTAKE, and holds the trigger to FIRE a volley
  *              (the FIRING SEQUENCE, see the change log, Alpha 13).
@@ -49,8 +49,10 @@ import java.util.List;
  * a volley. The wheels spin, and the volley WAITS until the flywheel is at speed AND the turret is
  * aimed. Then the gate OPENS and STAYS OPEN, and the intake feeds balls until the trigger is let go:
  * the gate closes and the intake reverses for a moment (CLOSE_REVERSE_SECONDS in
- * ShooterServoSubsystem). Holding Y lifts the gate to push the last ball in. The driver's D-pad Up is
- * PRE-REV (wheels on without firing). The driver's Right Trigger, Y and B (forced shot) only work in SOLO MODE
+ * ShooterServoSubsystem). Holding Y lifts the gate to push the last ball in. STANDBY (issue #126)
+ * keeps the wheels turning at STANDBY_FRACTION of the slowest shot in the table when nobody is
+ * firing, so a volley does not start from 0 RPM. It starts ON. The driver's D-pad Up turns it ON, D-pad Down turns
+ * it OFF. The driver's Right Trigger, Y and B (forced shot) only work in SOLO MODE
  * (gamepad1 LOGO), for a match with one person. The steps live in utils/FiringSequence.java.
  *
  * GAMEPAD 2 (the operator) has NO layers. Every button always does the same thing:
@@ -82,7 +84,8 @@ import java.util.List;
  *                       already tracking the hive (ALWAYS-TRACK). The wheels run at the flywheel
  *                       speed from the DIAL or the TABLE (see THE SHOT TABLE below), and the hood
  *                       wheel at that x the ratio dial. Let go to ABORT: the gate closes, the
- *                       intake stops, and (unless PRE-REV is ON) both wheels go to 0 power. A (hold)
+ *                       intake stops, and both wheels go back to STANDBY speed (or to 0 power when
+ *                       STANDBY is not running, see STANDBY below). A (hold)
  *                       floats the turret, so then a volley waits (the screen says it is floating).
  *   Start            -> NOT the alliance button any more (issue #136). On this controller START is only
  *                       for pairing (Start + B). The DRIVER sets the alliance: HOLD X for BLUE or HOLD B
@@ -95,8 +98,8 @@ import java.util.List;
  *                       fixed speeds (WALL_SHOT_FLYWHEEL_RPM, WALL_SHOT_HOOD_WHEEL_RPM) right away. After
  *                       WALL_SHOT_GATE_DELAY_SECONDS the gate OPENS and the intake runs, the same as the
  *                       FORCED SHOT (B): no camera, no READY checks. Let go and the gate CLOSES (with the
- *                       intake reversing for that moment) and the wheels go to 0 power (unless PRE-REV is
- *                       on). While it is held, B and the Right Trigger do nothing. A still floats the
+ *                       intake reversing for that moment) and the wheels go back to STANDBY speed (or to 0
+ *                       power when STANDBY is not running). While it is held, B and the Right Trigger do nothing. A still floats the
  *                       turret. There is no SOLO MODE copy: the driver's Left Trigger is SLOW MODE.
  *   Right Bumper     -> FLOWER PICKER UP (issue #75): the flower bar lifts. One move per press.
  *   Left Bumper      -> FLOWER PICKER DOWN: the flower bar lowers, ready to pick a flower. One move
@@ -123,7 +126,9 @@ import java.util.List;
  *   HOLD the Left Trigger -> SLOW MODE for careful lining up
  *   D-pad Left   -> RE-AIM: "the way the robot faces right now is away from me" (field-centric).
  *      It only changes which way "forward" means. It does not reset the IMU or the Pinpoint.
- *   D-pad Up     -> PRE-REV on / off: the wheels spin without firing (see the change log, Alpha 13).
+ *   D-pad Up     -> STANDBY ON (the wheels idle at a flat, low speed, see STANDBY below).
+ *   D-pad Down   -> STANDBY OFF (the wheels stop when nobody is firing). Use it if the battery is low.
+ *      Two buttons, not one toggle, so pressing the wrong one twice never flips it the wrong way.
  *   HOLD X       -> set the ALLIANCE to BLUE (X is the blue button). HOLD B -> set it to RED (B is the red
  *      button). (Issue #136.) Hold for ALLIANCE_HOLD_SECONDS: a quick tap does nothing, so a thumb
  *      sliding off the right stick cannot flip it. Each button SETS the alliance (it does not toggle),
@@ -182,6 +187,18 @@ import java.util.List;
  *   - The table was measured aiming at one hive from a few spots, see ShotTable. Outside those
  *     spots it uses the nearest row, and the screen warns you.
  *
+ * STANDBY (new in RC 2, issue #126; it replaced PRE-REV)
+ *   Before RC 2 the wheels stopped (coasted down) whenever nobody was firing, so a volley that started
+ *   without PRE-REV waited for the flywheel to spin up from about 0 RPM. Now, when nobody is firing,
+ *   the wheels IDLE at STANDBY_FRACTION (80%) of the SLOWEST shot in the shot table, so the spin-up is
+ *   already part of the way done. The Right Trigger, the forced shot and the wall shot still win.
+ *   - It starts ON. The driver's D-pad Up turns it ON, D-pad Down turns it OFF (the screen shows which).
+ *   - The idle speed is FLAT: it does not use the camera, ty or the dial, in TABLE mode or DIAL mode.
+ *     (We first tried "only while the camera sees the hive", and the wheels cut in and out whenever
+ *     the robot moved, because the camera lost the hive or ty left the table's range.)
+ *   - Cost: a spinning flywheel is a steady drain on the battery and warms the motor. If the battery is
+ *     low, press D-pad Down. STOP always stops the wheels.
+ *
  * ALWAYS-TRACK (new in Alpha 7, and since issue #74 it is ALWAYS ON: there is no switch)
  *   The turret aligns on the hive ALL THE TIME, the whole match, with no button held. It uses
  *   the AUTO-ALIGN above, including following the robot's spin.
@@ -239,7 +256,7 @@ public class BiobuzzTeleOp extends OpMode {
     // Names: Alpha = a piece tested alone. RC = a release candidate: all the pieces together, only
     // bug fixes, and each fix is the next RC. Stable = an RC that went through a full practice
     // session with no code changes (see "Release names" in ARCHITECTURE.md).
-    public static final String TELEOP_NAME = "TeleOp - RC 1";
+    public static final String TELEOP_NAME = "TeleOp - RC 2";
 
     // ------------------------------------------------------------------
     // Driving
@@ -388,6 +405,22 @@ public class BiobuzzTeleOp extends OpMode {
     // feed would stutter. (The same number FiringSequenceAlpha uses.)
     private static final double RPM_CHANGE_DEADBAND = 10.0;
 
+    // STANDBY (issue #126): when nobody is firing, the wheels idle at this fraction of the SLOWEST
+    // shot in the shot table (ShotTable.getLowestFlywheelRpm(), 1250 RPM today, so about 1000 RPM
+    // at 0.80), so the next volley does not start from 0 RPM. It is a flat number: it does not
+    // change with the camera or ty.
+    //   1.0  -> the wheels idle at the slowest shot speed.
+    //   0.0  -> no idle at all (the same as pressing D-pad Down).
+    //   Lower -> less battery and heat, but a longer spin-up at the next volley.
+    // TODO: starting guess. Time the volley wait with STANDBY on and off (the VOLLEY WAIT line in
+    // the log), and watch the battery, then raise or lower this.
+    private static final double STANDBY_FRACTION = 0.80;
+
+    // STANDBY (issue #126): does TeleOp START with STANDBY on? This is the one line to change.
+    // true = the wheels idle from the first loop. false = they stay at 0 until the driver presses
+    // D-pad Up. The INIT screen follows this switch, so nothing else needs to change.
+    private static final boolean STANDBY_STARTS_ON = true;
+
     // How much the turret FOLLOWS the robot's spin while it is auto-aligning.
     // On its own, auto-align only pushes once the turret is already off target, so a spinning
     // robot always gets ahead of it. This adds a push the OPPOSITE way to the driver's turn, so
@@ -495,9 +528,10 @@ public class BiobuzzTeleOp extends OpMode {
     // Watches the firing sequence (the volley log, and the Panels graphs when they are switched on).
     private FiringMonitor firingMonitor;
 
-    // PRE-REV (the driver's D-pad Up): are the wheels spinning even though nobody is firing?
-    private boolean preRevOn = false;
-    private boolean wasPreRevPressed = false;
+    // STANDBY (issue #126): is the idle spin switched ON? The driver's D-pad Up turns it ON and
+    // D-pad Down turns it OFF. It starts as STANDBY_STARTS_ON says. (The camera does not matter: ON means the wheels idle
+    // whenever nobody is firing.)
+    private boolean standbyOn = STANDBY_STARTS_ON;
 
     // SOLO MODE (gamepad1 LOGO): for a match with ONE person. false (the start) = only the OPERATOR's
     // Right Trigger fires. true = the driver's Right Trigger fires too.
@@ -639,7 +673,8 @@ public class BiobuzzTeleOp extends OpMode {
         if (soloMode) {
             telemetry.addLine("Y (HOLD) = gate LIFTED, SOLO MODE only (to push the last ball in)");
         }
-        telemetry.addLine("D-pad Up = PRE-REV on / off (wheels spin without firing)");
+        telemetry.addLine("D-pad Up = STANDBY ON, D-pad Down = STANDBY OFF (the wheels idle without firing). It starts "
+                + (STANDBY_STARTS_ON ? "ON" : "OFF"));
         telemetry.addLine(String.format("HOLD X = alliance BLUE   HOLD B = alliance RED   (%.1f s, not in SOLO MODE)",
                 ALLIANCE_HOLD_SECONDS));
         telemetry.addLine("BACK = drive FIELD-CENTRIC / ROBOT-CENTRIC");
@@ -832,16 +867,19 @@ public class BiobuzzTeleOp extends OpMode {
     }
 
     /*
-     * The driver's D-pad Up switches PRE-REV on and off. One switch per press. PRE-REV spins the
-     * wheels (at the speed a shot would use) while you drive to the shooting spot, so the spin-up
-     * is not paid at every volley. It does not touch the gate or the intake. It starts OFF.
+     * The driver's D-pad switches STANDBY (issue #126), the idle spin of the shooter wheels.
+     *   D-pad Up   -> STANDBY ON
+     *   D-pad Down -> STANDBY OFF (for example when the battery is getting low)
+     * Each button SETS the switch, it does not toggle, so pressing the same one twice changes
+     * nothing. (Both cannot be pressed at once on a D-pad.) It does not touch the gate or the
+     * intake. It starts as STANDBY_STARTS_ON says (ON for now).
      */
-    private void checkPreRevToggle() {
-        boolean preRevPressed = gamepad1.dpad_up;
-        if (isNewPress(preRevPressed, wasPreRevPressed)) {
-            preRevOn = !preRevOn;
+    private void checkStandbyButtons() {
+        if (gamepad1.dpad_up) {
+            standbyOn = true;
+        } else if (gamepad1.dpad_down) {
+            standbyOn = false;
         }
-        wasPreRevPressed = preRevPressed;
     }
 
     /*
@@ -1471,7 +1509,7 @@ public class BiobuzzTeleOp extends OpMode {
         // 2. Read the gamepads and decide what to do.
         checkModeButtons();
         checkDriveModeButtons();
-        checkPreRevToggle();
+        checkStandbyButtons();
         checkSoloModeToggle();
 
         // ---- Gamepad 1 (driver) ----
@@ -1666,14 +1704,20 @@ public class BiobuzzTeleOp extends OpMode {
             driveControl = driveControl + ", ROBOT-CENTRIC";
         }
 
-        // Shooter wheels. They spin while the driver HOLDS the Right Trigger (to fire) or while PRE-REV
-        // is ON, at the same speed either way: the DIAL or the TABLE, frozen during a volley (see
-        // above). (There is no wheel reverse in this OpMode any more.)
+        // Shooter wheels. They spin at FULL shot speed while the Right Trigger is HELD (to fire): the
+        // DIAL or the TABLE speed, frozen during a volley (see above). (There is no wheel reverse in
+        // this OpMode any more.)
         // The FORCED SHOT (operator B, held) spins them too, so a forced shot is a real shot even with
-        // the trigger let go and PRE-REV off.
+        // the trigger let go.
         // The WALL SHOT (operator Left Trigger, held) spins them from the moment it is pressed, at the
-        // fixed wall shot speeds (set above). Let go and, with PRE-REV off, they go to 0 power.
-        boolean wheelsWanted = fireHeld || forcedShotHeld || preRevOn || wallShotHeld;
+        // fixed wall shot speeds (set above).
+        // When nobody is firing, STANDBY (issue #126) idles them at a FLAT speed (STANDBY_FRACTION of
+        // the slowest shot in the table), so the next volley starts part of the way up instead of from
+        // 0 RPM. It does not look at the camera. When STANDBY is OFF, they go to 0 power and coast down.
+        // standbyWanted is set every loop, even while firing, because the volley log asks
+        // "was STANDBY on when the trigger was pulled?" and the pull is a loop where we are firing.
+        boolean standbyWanted = standbyOn;
+        boolean wheelsWanted = fireHeld || forcedShotHeld || wallShotHeld;
         String shooterControl;
         if (wheelsWanted) {
             // The shooter's speed control holds each wheel at its target, even when a ball slows it
@@ -1687,13 +1731,20 @@ public class BiobuzzTeleOp extends OpMode {
                 shooterControl = "Driver B (FORCED SHOT, SOLO MODE)";
             } else if (fireHeld && operatorFireHeld) {
                 shooterControl = "Operator Right Trigger (FIRE)";
-            } else if (fireHeld) {
-                shooterControl = "Driver Right Trigger (FIRE, SOLO MODE)";
             } else {
-                shooterControl = "PRE-REV";
+                shooterControl = "Driver Right Trigger (FIRE, SOLO MODE)";
             }
+        } else if (standbyWanted) {
+            // Idle at a flat speed. The flywheel number does not change while we idle, so the speed
+            // control is never asked for a new target just because the robot moved. The hood wheel
+            // gets the same ratio it gets in a shot. (Both numbers are above 0, so this never counts
+            // as "stop".)
+            double standbyFlywheelRpm = shotTable.getLowestFlywheelRpm() * STANDBY_FRACTION;
+            double standbyHoodWheelRpm = standbyFlywheelRpm * shotRatio;
+            shooterSubsystem.setTargetRpms(standbyFlywheelRpm, standbyHoodWheelRpm);
+            shooterControl = String.format("STANDBY (flat, flywheel %.0f RPM)", standbyFlywheelRpm);
         } else {
-            // Not firing and not pre-revving, so both wheels get 0 power and coast down.
+            // Not firing and no STANDBY, so both wheels get 0 power and coast down.
             shooterSubsystem.stop();
             shooterControl = "OFF";
         }
@@ -1875,7 +1926,7 @@ public class BiobuzzTeleOp extends OpMode {
             waitingForText = getWaitingText(flywheelAtSpeed, hasTarget, aimedNow, aimedAtHive, turretHeld);
         }
         firingMonitor.update(fireHeld, forcedShotHeld, gateLiftedPressed, turretReady, readyToStart,
-                tableMode, preRevOn, waitingForText);
+                tableMode, standbyWanted, waitingForText);
 
         // The rest of the Panels graph numbers (drive, turret, intake, odometry, gyro).
         addPanelsGraphs(forward, strafe, turn);
@@ -1910,11 +1961,14 @@ public class BiobuzzTeleOp extends OpMode {
         } else if (FULL_TELEMETRY) {
             telemetry.addData("SOLO MODE (gamepad1 LOGO)", "off (only the operator's Right Trigger fires)");
         }
-        // PRE-REV is only shown while it is ON (the wheels are spinning without a shot).
-        if (preRevOn) {
-            telemetry.addData("PRE-REV (driver D-pad Up)", "ON  (the wheels are spinning)");
-        } else if (FULL_TELEMETRY) {
-            telemetry.addData("PRE-REV (driver D-pad Up)", "off");
+        // STANDBY is always shown. It usually starts ON, so the driver must be able to see when it has been
+        // turned OFF (a low battery is the usual reason).
+        if (!standbyOn) {
+            telemetry.addData("STANDBY (driver D-pad Up = ON, Down = OFF)", "OFF  (the wheels stop when nobody is firing)");
+        } else {
+            telemetry.addData("STANDBY (driver D-pad Up = ON, Down = OFF)",
+                    "ON  (the wheels idle at a flat %.0f RPM when nobody is firing)",
+                    shotTable.getLowestFlywheelRpm() * STANDBY_FRACTION);
         }
 
         if (FULL_TELEMETRY) {
@@ -1948,7 +2002,7 @@ public class BiobuzzTeleOp extends OpMode {
             pinpointSubsystem.addTelemetry(telemetry);
 
             // The dials: what the operator has asked for. (They take effect while the driver holds the
-            // Right Trigger, or while PRE-REV is ON.)
+            // Right Trigger. STANDBY idles the wheels at a fraction of these.)
             telemetry.addLine("--- SHOOTER DIALS (RPM) ---");
             telemetry.addData("Flywheel speed source (gamepad2 LOGO)", getModeText());
             telemetry.addData("Using", rpmSource);

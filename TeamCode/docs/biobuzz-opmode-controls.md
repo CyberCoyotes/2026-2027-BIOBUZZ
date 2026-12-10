@@ -5,15 +5,15 @@ Print this and keep it at the driver station. It lists **what every button does 
 **Controller:** Logitech F310 / F710, switch on the back set to **X** (XInput), not D.
 - Face buttons: **A, B, X, Y**. Bumpers: **LB / RB**. Triggers: **LT / RT**. Stick buttons: **LS / RS** (press the stick in).
 - **Start** and **Back** are in the middle. (The old PS5 "Share" button is **Back**.)
-- **Pairing:** **Start + A** pairs gamepad 1. **Start + B** pairs gamepad 2. Pairing while an OpMode is running also presses Start and A or B in that OpMode, so check the alliance and any saved rows afterward. (In `TeleOp - RC 1`, Start no longer switches the alliance (issue #136: the driver holds X or B), but gamepad 2's B still starts a FORCED SHOT (wheels, gate and intake), so pair before START. In the test OpModes below, **Start** can still switch the alliance.)
+- **Pairing:** **Start + A** pairs gamepad 1. **Start + B** pairs gamepad 2. Pairing while an OpMode is running also presses Start and A or B in that OpMode, so check the alliance and any saved rows afterward. (In `TeleOp - RC 2`, Start no longer switches the alliance (issue #136: the driver holds X or B), but gamepad 2's B still starts a FORCED SHOT (wheels, gate and intake), so pair before START. In the test OpModes below, **Start** can still switch the alliance.)
 
-**Names on the Driver Station:** `TeleOp - RC 1`, and `Firing Sequence - Alpha` (un-hidden on 2026-11-25 to find the intake reverse time, issue #116). **Hidden** (`@Disabled`, put `//` in front of that line and redeploy to bring them back): `Drive Alpha`, `Pinpoint - Alpha`, `Flower Picker Testing - Alpha`, `IMU - Alpha` (these four were hidden in issue #103), `Shooter RPM - Alpha 2`, `Shooter Ratio - Alpha`, `Shot Table - Alpha`, `Intake Testing - Alpha`, `Shooter Power - Alpha`, `Turret Testing`, `Vision - Alpha`. Their controls are still listed below. **Last checked against the code: 2026-11-30** (the `TeleOp - RC 1` section and the Turret section; the checks of 2026-11-24, Issue #118, still hold for the rest, and `Firing Sequence - Alpha` was un-hidden on 2026-11-25, issue #116). Fixed on 2026-11-30: the auto-reverse is 0.25 s (it said 0.5 s) and the turret limits are -110° and +180° (it said +/-120°). `TeleOp - RC 1` and `Firing Sequence - Alpha` are the only TeleOps left on the Driver Station, and the 11 OpModes above are all `@Disabled`. The Autonomous OpModes are on `biobuzz-driver-station-autos.md`.
+**Names on the Driver Station:** `TeleOp - RC 2`, and `Firing Sequence - Alpha` (un-hidden on 2026-11-25 to find the intake reverse time, issue #116). **Hidden** (`@Disabled`, put `//` in front of that line and redeploy to bring them back): `Drive Alpha`, `Pinpoint - Alpha`, `Flower Picker Testing - Alpha`, `IMU - Alpha` (these four were hidden in issue #103), `Shooter RPM - Alpha 2`, `Shooter Ratio - Alpha`, `Shot Table - Alpha`, `Intake Testing - Alpha`, `Shooter Power - Alpha`, `Turret Testing`, `Vision - Alpha`. Their controls are still listed below. **Last checked against the code: 2026-11-30** (the `TeleOp - RC 2` section and the Turret section; the checks of 2026-11-24, Issue #118, still hold for the rest, and `Firing Sequence - Alpha` was un-hidden on 2026-11-25, issue #116). Fixed on 2026-11-30: the auto-reverse is 0.25 s (it said 0.5 s) and the turret limits are -110° and +180° (it said +/-120°). `TeleOp - RC 2` and `Firing Sequence - Alpha` are the only TeleOps left on the Driver Station, and the 11 OpModes above are all `@Disabled`. The Autonomous OpModes are on `biobuzz-driver-station-autos.md`.
 
 **The same button does different jobs in different OpModes.** Check the OpMode name before you press anything.
 
 ---
 
-## 1. TeleOp - RC 1 (the real TeleOp)
+## 1. TeleOp - RC 2 (the real TeleOp)
 
 Two controllers. The turret **tracks the hive all the time** (ALWAYS-TRACK, always ON, no switch). The drive starts **FIELD-centric**: the left stick's "forward" is **away from the driver** (the screen shows **DRIVE MODE** under the alliance). Details are on the printable sheets, `biobuzz-teleop-driver-controls.md` and `biobuzz-teleop-operator-controls.md`, and in the notes, `biobuzz-teleop-controls.md`.
 
@@ -33,7 +33,7 @@ Two controllers. The turret **tracks the hive all the time** (ALWAYS-TRACK, alwa
 | **B** (HOLD) | **Alliance RED:** hold for 1 second (the red button). **In SOLO MODE** it is the **FORCED SHOT** instead, the same as the operator's B (issue #80), and does not change the alliance |
 | **START** | Not used in this OpMode (only for pairing: Start + A). It used to switch the alliance |
 | **BACK** | Drive **FIELD-centric / ROBOT-centric** toggle, the same as the operator's BACK |
-| **D-pad Up** | **PRE-REV** on / off: the wheels spin without firing (starts OFF) |
+| **D-pad Up** / **D-pad Down** | **STANDBY** ON / OFF (Up = ON, Down = OFF): with nobody firing, the wheels idle at a flat speed (80% of the slowest table shot, the camera does not matter) (starts ON). Down is for a low battery |
 | **A** | Not used. **D-pad Down / Right** are not used either |
 | **D-pad Left** | **Re-aim** (field-centric): the way the robot faces right now is "away from me". Does not touch the Pinpoint |
 
@@ -47,16 +47,16 @@ Two controllers. The turret **tracks the hive all the time** (ALWAYS-TRACK, alwa
 | **A** (hold) | **Float** the turret so you can turn it by hand. Let go and it tracks the hive again |
 | **D-pad Up / Down** | Flywheel target RPM **+ / - 100** (range 500 to 1450) |
 | **D-pad Right / Left** | Hood / flywheel **ratio + / - 0.05** (range 1.00 to 3.00, starts 2.00) |
-| **RT** (hold) | **FIRE a volley** at the dialed or table RPMs: it waits until the flywheel is at speed and the camera says the turret is aimed (within 2 degrees for 0.15 s), then opens the gate and **keeps feeding for as long as you hold** (no timer: the intake pauses by itself when the flywheel is not at speed or the turret is not aimed). **Let go to END it** (gate closes, intake stops). No one-volley limit. Unless PRE-REV is on, both wheels go to 0 power |
+| **RT** (hold) | **FIRE a volley** at the dialed or table RPMs: it waits until the flywheel is at speed and the camera says the turret is aimed (within 2 degrees for 0.15 s), then opens the gate and **keeps feeding for as long as you hold** (no timer: the intake pauses by itself when the flywheel is not at speed or the turret is not aimed). **Let go to END it** (gate closes, intake stops). No one-volley limit. Afterwards the wheels go back to STANDBY speed (or to 0 power when STANDBY is not running) |
 | **Start** | Not used in this OpMode (only for pairing: Start + B). The **driver** sets the alliance (hold X = BLUE, hold B = RED): check it on the screen |
 | **Back** | Drive **FIELD-centric / ROBOT-centric** (starts FIELD). The driver's **BACK** does the same. (The physical **MODE** button cannot be read by the code: see the controls sheet. The INIT screen has a **BUTTON TEST** to check your controller.) |
 | **LOGO** (the center **guide** button) | Flywheel speed source **TABLE / DIAL** (starts **TABLE**, the camera). (On the driver's controller the same button is the SOLO MODE toggle.) |
 | **RB** | **Flower picker UP** (issue #75): lifts the flower bar. One move per press. If both bumpers go down on the same loop, UP wins |
 | **LB** | **Flower picker DOWN**: lowers the flower bar, ready to pick a flower. One move per press. Works at any time, also during a volley |
-| **LT** (HOLD) | **WALL SHOT** (issue #9): a dumb shot from a known spot, up against the wall. The turret goes straight ahead (0) and the wheels run at fixed speeds (flywheel 1300, hood wheel 2600 RPM) with no camera and no READY checks. After 1.5 s the gate **OPENS** and the intake runs. Let go and the gate **CLOSES** (with the auto-reverse) and the wheels go to 0 power (unless PRE-REV is on). While LT is held, B and RT do nothing. A still floats the turret. The driver's LT is SLOW MODE, so there is no SOLO MODE copy |
+| **LT** (HOLD) | **WALL SHOT** (issue #9): a dumb shot from a known spot, up against the wall. The turret goes straight ahead (0) and the wheels run at fixed speeds (flywheel 1300, hood wheel 2600 RPM) with no camera and no READY checks. After 1.5 s the gate **OPENS** and the intake runs. Let go and the gate **CLOSES** (with the auto-reverse) and the wheels go back to STANDBY speed (or to 0 power when STANDBY is not running). While LT is held, B and RT do nothing. A still floats the turret. The driver's LT is SLOW MODE, so there is no SOLO MODE copy |
 | **Sticks** | Not used. The turret has no manual control, the intake is the driver's, and the shooter wheels cannot be reversed from this OpMode |
 
-**Starts at:** flywheel 1300 RPM, ratio 2.00, so the hood wheel is 2600 RPM. The screen is **minimal** (`FULL_TELEMETRY = false` in `BiobuzzTeleOp.java`): run time, the alliance, drive mode, and the basics for each mechanism (vision, odometry, shooter RPMs, gate, flower picker, intake, turret), plus the firing sequence step and what it is **Waiting for**. **SOLO MODE** and **PRE-REV** show only when ON. Set `FULL_TELEMETRY = true` to get every diagnostic line back (loop time, the dials, **OK to shoot?**, battery, gyro, and so on).
+**Starts at:** flywheel 1300 RPM, ratio 2.00, so the hood wheel is 2600 RPM. The screen is **minimal** (`FULL_TELEMETRY = false` in `BiobuzzTeleOp.java`): run time, the alliance, drive mode, and the basics for each mechanism (vision, odometry, shooter RPMs, gate, flower picker, intake, turret), plus the firing sequence step and what it is **Waiting for**. **SOLO MODE** shows only when ON. **STANDBY** always shows (ON or OFF). Set `FULL_TELEMETRY = true` to get every diagnostic line back (loop time, the dials, **OK to shoot?**, battery, gyro, and so on).
 
 ---
 
@@ -261,7 +261,7 @@ A nudge only lasts while the OpMode runs. When a position is right, type the fou
 
 ## Quick "which OpMode am I in" differences
 
-| Job | TeleOp RC 1 | The test OpModes |
+| Job | TeleOp RC 2 | The test OpModes |
 |---|---|---|
 | Shoot | Operator **RT** (hold) = a whole volley (the driver's RT only in SOLO MODE) | **Y / X** hold (RPM and Power Alpha), **Y** on / **X** off (Ratio Alpha), **RT / LT** (Shot Table) |
 | Gate | Automatic during a volley. Between volleys, operator **X** closed / **B** (hold) forced shot / **Y** (hold) lifted. During a feed or while a volley waits, hold **Y** to lift. Operator **LT** (hold) = wall shot | Shooter RPM Alpha 2: **D-pad Left** closed / **D-pad Right** opened / **LT** lifted. Power and Ratio Alpha: **LT** toggles closed / opened. Shot Table: none |

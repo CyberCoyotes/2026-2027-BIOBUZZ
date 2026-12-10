@@ -48,7 +48,7 @@ The same thing has the **same name** in every OpMode, so one Panels layout works
 | The green light | `At speed (1=yes)`, `Turret ready (1=yes)`, `Ready to start (1=yes)`, `Sequence step (...)`, `Gate (...)` | Which half was still 0 when the operator reached for Y or B? |
 | The camera | `Camera tx (deg)`, `Camera ty (deg)`, `Aim limit +`, `Aim limit -`, `Camera sees hive (1=yes)`, `Camera result age (ms)` | Is the turret really off, or does the camera wobble across the limit? |
 | Power | `Flywheel amps`, `Battery (V)`, `Loop (ms)` | Below target while drawing a lot of current = no power left (battery, belt). Below target while drawing little = tuning. |
-| The people | `Trigger held`, `Y lift held`, `Forced shot held`, `PRE-REV on`, `TABLE mode` | What was being pressed, and when. |
+| The people | `Trigger held`, `Y lift held`, `Forced shot held`, `STANDBY wanted`, `TABLE mode` | What was being pressed, and when. |
 
 The text lines **Step**, **Waiting for**, **Last wait** and **Last feed** show on the Telemetry widget ("T").
 
@@ -66,7 +66,7 @@ Use a ready-made set when there is one (`addShooter`, `addTurret`, `addVision`, 
 
 Every volley writes two lines to the Robot Controller log, tagged `BIOBUZZ` (how to read it: top of `BiobuzzLog.java`):
 
-- `VOLLEY WAIT: READY after 2.29 s. Waited on: flywheel only 1.77 s, turret only 0.00 s, both 0.53 s. ... At the pull: flywheel 0 RPM, PRE-REV off, TABLE. ...` (a wait that ends in **ABORTED** means the trigger was let go before the volley was ready.)
+- `VOLLEY WAIT: READY after 2.29 s. Waited on: flywheel only 1.77 s, turret only 0.00 s, both 0.53 s. ... At the pull: flywheel 0 RPM, STANDBY off, TABLE. ...` (a wait that ends in **ABORTED** means the trigger was let go before the volley was ready.)
 - `VOLLEY FEED: Fed for 1.5 s. Flywheel dips 3 (about 1 per ball). Intake paused 0.8 s. Flywheel low 1266 RPM (target 1300). Battery low 11.90 V.`
 
 Copy these lines into the test sheet in `biobuzz-test-and-match-log.md` (section 2a).
