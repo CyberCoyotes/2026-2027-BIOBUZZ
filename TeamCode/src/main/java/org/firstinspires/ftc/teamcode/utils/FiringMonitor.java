@@ -103,7 +103,7 @@ public class FiringMonitor {
     private boolean readyToStart = false;
     private boolean liftHeld = false;
     private boolean tableMode = false;
-    private boolean preRevOn = false;
+    private boolean standbyWanted = false;
     private double batteryVolts = 0.0;
     private String waitingText = "";
     private double loopSeconds = 0.0;
@@ -128,7 +128,7 @@ public class FiringMonitor {
 
     // What things looked like when the trigger was pulled.
     private double flywheelRpmAtPull = 0.0;
-    private boolean preRevAtPull = false;
+    private boolean standbyAtPull = false;
     private boolean tableModeAtPull = false;
 
     // The last reason the volley gave for not being ready ("flywheel not at speed", ...).
@@ -186,14 +186,15 @@ public class FiringMonitor {
      *   turretReady     - the TeleOp's "turret aimed" answer (the same one the sequence got)
      *   readyToStart    - the TeleOp's "flywheel at speed AND turret ready" answer
      *   tableMode       - true = the flywheel speed comes from the shot table, false = the dial
-     *   preRevOn        - is PRE-REV on?
-     *   waitingText     - the TeleOp's words for what the volley is waiting for. Only needed while
+     *   standbyWanted   - did STANDBY want the wheels idling this loop? (The switch is ON and, in
+     *                     TABLE mode, the camera has the hive.) Pass it even while firing.
+     *   waitingText    - the TeleOp's words for what the volley is waiting for. Only needed while
      *                     the sequence is in WAIT_FOR_READY. Pass "" at any other time.
      * (The "Loop (ms)" graph is added by PanelsGraphs itself, so it is not passed in any more.)
      */
     public void update(boolean fireHeld, boolean forcedShotHeld, boolean liftHeld,
                        boolean turretReady, boolean readyToStart, boolean tableMode,
-                       boolean preRevOn, String waitingText) {
+                       boolean standbyWanted, String waitingText) {
         // Time since the last call. Cap it so one hiccup cannot add a wait that never happened.
         loopSeconds = Math.min(loopTimer.seconds(), MAX_COUNTED_LOOP_SECONDS);
         loopTimer.reset();
@@ -205,7 +206,7 @@ public class FiringMonitor {
         this.readyToStart = readyToStart;
         this.liftHeld = liftHeld;
         this.tableMode = tableMode;
-        this.preRevOn = preRevOn;
+        this.standbyWanted = standbyWanted;
         this.waitingText = waitingText;
         batteryVolts = powerMonitorSubsystem.getLowestVoltageNow();
 
@@ -245,7 +246,7 @@ public class FiringMonitor {
         liftHeldDuringWait = false;
         lastBlockingReason = "";
         flywheelRpmAtPull = shooterSubsystem.getFlywheelRpm();
-        preRevAtPull = preRevOn;
+        standbyAtPull = standbyWanted;
         tableModeAtPull = tableMode;
     }
 
@@ -285,9 +286,9 @@ public class FiringMonitor {
         if (tableModeAtPull) {
             source = "TABLE";
         }
-        String preRev = "off";
-        if (preRevAtPull) {
-            preRev = "ON";
+        String standby = "off";
+        if (standbyAtPull) {
+            standby = "ON";
         }
         String liftNote = "";
         if (liftHeldDuringWait) {
@@ -300,10 +301,10 @@ public class FiringMonitor {
 
         lastWaitText = String.format(
                 "%s after %.2f s. Waited on: flywheel only %.2f s, turret only %.2f s, both %.2f s.%s%s"
-                        + " At the pull: flywheel %.0f RPM, PRE-REV %s, %s. End of the wait: flywheel %.0f of %.0f RPM. Battery %.2f V.",
+                        + " At the pull: flywheel %.0f RPM, STANDBY %s, %s. End of the wait: flywheel %.0f of %.0f RPM. Battery %.2f V.",
                 how, totalSeconds, waitFlywheelOnlySeconds, waitTurretOnlySeconds, waitBothSeconds,
                 liftNote, reasonNote,
-                flywheelRpmAtPull, preRev, source,
+                flywheelRpmAtPull, standby, source,
                 waitLastFlywheelRpm, waitLastTargetRpm,
                 batteryVolts);
         BiobuzzLog.info("VOLLEY WAIT: %s", lastWaitText);
@@ -374,7 +375,7 @@ public class FiringMonitor {
         panelsGraphs.addFlag("Trigger held (1=yes)", fireHeld);
         panelsGraphs.addFlag("Y lift held (1=yes)", liftHeld);
         panelsGraphs.addFlag("Forced shot held (1=yes)", forcedShotHeld);
-        panelsGraphs.addFlag("PRE-REV on (1=yes)", preRevOn);
+        panelsGraphs.addFlag("STANDBY wanted (1=yes)", standbyWanted);
         panelsGraphs.addFlag("TABLE mode (1=table, 0=dial)", tableMode);
 
         // --- WORDS (they show on Panels' Telemetry widget, they are not graphed) ---
