@@ -70,6 +70,12 @@ public class PanelsGraphs {
     // false = nothing is sent to Panels, from any OpMode.
     // Issue #138 asks the coach to re-check this before Dec 10 (competition). To turn Panels off
     // for competition, change this ONE word to false and redeploy. Nothing else needs to change.
+    //
+    // [#186] DRAFT: Panels is NOT packed into the app right now. In build.dependencies.gradle the
+    // Panels line says "compileOnly", so this file still compiles but the library is not there at
+    // run time. To get graphs back you must do TWO things: change that line to "implementation"
+    // AND set this switch to true. With only this switch true, the code below catches the missing
+    // library, writes "Graphs are OFF" to the Robot Controller log, and the robot carries on.
     private static final boolean PANELS_ENABLED = false;
 
     // The Panels telemetry. null means "not sending" (the switch is false, or Panels could not start).
@@ -99,6 +105,8 @@ public class PanelsGraphs {
             } catch (Exception | LinkageError e) {
                 // LinkageError covers a Kotlin class that fails while it starts up.
                 panels = null;
+                // If the message says NoClassDefFoundError, Panels is not packed into the app:
+                // see the "compileOnly" line in build.dependencies.gradle (issue #186).
                 BiobuzzLog.warning("PanelsGraphs: Panels could not be started (%s). Graphs are OFF.", e.toString());
             }
         }
