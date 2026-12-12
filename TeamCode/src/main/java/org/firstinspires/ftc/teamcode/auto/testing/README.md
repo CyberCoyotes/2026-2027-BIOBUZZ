@@ -57,7 +57,7 @@ Driver Hub names follow the pattern **`<Spot> - <Routine>`**, for example `Blue 
 **Park spot (issue #172) is for matches too.** D-pad on gamepad 1 during INIT: **Left / Right** slide the park spot 14 inches along the wall (`FieldConstants.PARK_OFFSET_INCHES`), **Up** goes back to the **middle** (default). Each press picks a spot, it does not add up. The numbers are blue numbers, and red is rotated 180 degrees, so the same button slides red the opposite way on the field. The `Park spot` line on the INIT screen says where the robot really goes. It does nothing after START.
 
 **After every run**, the Driver Hub keeps a run log on screen. A photo of it is the fastest way to see what happened:
-- `SHOT (locked at 1.2 s, 1250 RPM, 4 dips)`: normal shot. Dips ≈ balls fired.
+- `SHOT (locked at 1.2 s, 1250 RPM, 4 dips, lift at 1.8 s (dips))`: normal shot. Dips ≈ balls fired. `lift at` is how many seconds into the feed the gate lifted for the last ball, and the word in brackets says what started it: `(dips)` = the first 3 balls were out (3 flywheel dips and the flywheel had recovered), `(timer)` = the feed time (`FEED_SECONDS`) ran out first, like before the early lift was added. If you always see `(timer)`, the balls are too light to make a dip, so the early lift does nothing.
 - `locked at -1.0 s`: the camera never locked, so it fired from the pre-aimed turret angle.
 - `SKIPPED: flywheel never reached speed` / `out of time` / `CUT SHORT`: self-explanatory.
 - `Drives that timed out`: a drive took >8 s (blocked or stuck).
@@ -91,6 +91,8 @@ Everything adjustable is at the top of **`BiobuzzAuto.java`**. One change there 
 |---|---|
 | 3 Volley runs long | Lower `FEED_SECONDS` (3.0) and `FLOWER_PICK_SECONDS` (2.5) |
 | Not all 4 balls leave | Raise `FEED_SECONDS` |
+| 4th ball leaves 2 to 3 s after the 3rd (it waits for the `FEED_SECONDS` timer) | `EARLY_LIFT_ENABLED` (true) lifts as soon as `BALLS_BEFORE_LIFT` (3) balls are out. Check the run log says `(dips)`. If it says `(timer)`, no dip was seen: lower `FEED_SECONDS` instead (starting guess, time it) |
+| Balls left in the chute, or the 4th ball falls short, after the early lift | Set `EARLY_LIFT_ENABLED` to false (the timer lifts, like before). The dips are miscounting |
 | Camera slow to lock, shot fires off-target | Raise `LOCK_TIMEOUT_SECONDS` (1.5 since 2026-12-11, issue #183; it was 3.0) |
 | Wants to park sooner | Lower `SKIP_ACTIONS_AFTER_SECONDS` (24) |
 | D1 / C6 / E1 / B6 gives up waiting too early or too late | `GIVE_UP_WAITING_FOR_HIVE_SECONDS` (24) |

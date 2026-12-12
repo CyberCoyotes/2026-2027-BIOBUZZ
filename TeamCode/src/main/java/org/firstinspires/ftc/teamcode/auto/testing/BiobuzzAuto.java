@@ -145,8 +145,11 @@ import org.firstinspires.ftc.teamcode.subsystems.VisionSubsystem;
  *   WAIT_FOR_SPEED : the flywheel gets to that RPM and holds it, and the turret is on target.
  *   FEED_BALLS     : gate OPENED, the intake feeds, only while the flywheel is at speed. The flower
  *                    bar goes back UP here if it was still down from a flower.
- *                    When the feed time is up it waits (up to LIFT_WAIT_FOR_SPEED_MAX_SECONDS) for the
- *                    flywheel to recover from the last ball, so the last ball is not pushed in slow.
+ *                    The lift for the last ball starts when BALLS_BEFORE_LIFT balls have left (counted
+ *                    by flywheel dips) and the flywheel has recovered (EARLY_LIFT_ENABLED), or, as the
+ *                    back-up, when the feed time is up. The timer way waits (up to
+ *                    LIFT_WAIT_FOR_SPEED_MAX_SECONDS) for the flywheel to recover from the last
+ *                    ball, so the last ball is not pushed in slow.
  *   LIFT_LAST_BALL : gate LIFTED to push the last ball in (intake still running).
  *   CLEAR_LAST_BALL: gate stays LIFTED, intake running, and the wheels KEEP SPINNING for
  *                    LAST_BALL_CLEAR_SECONDS so the last ball can leave the shooter. The robot does
@@ -248,6 +251,22 @@ public class BiobuzzAuto extends OpMode {
     // never longer than this, so a flywheel that will not recover cannot stop the Auto.
     // TODO (issue #158): starting guess, check it on the robot.
     private static final double LIFT_WAIT_FOR_SPEED_MAX_SECONDS = 1.0;
+    // The 4th (LAST) ball has no ball behind it to push it, so only the gate LIFT sends it. Before,
+    // the lift waited for the whole FEED_SECONDS (3.0 s), even when balls 1 to 3 were gone after
+    // about 1 s, so the 4th ball left 2 to 3 s after the 3rd (the coach's observation, 2026-12-12).
+    // true  = lift as soon as BALLS_BEFORE_LIFT balls have left AND the flywheel has recovered from
+    //         the last one. We count balls by flywheel dips (flywheelDipCount, about one per ball).
+    //         FEED_SECONDS stays as the back-up: if the balls are too light to make a dip, the lift
+    //         comes when the feed time is up, exactly like before.
+    // false = only the feed time starts the lift (the old way).
+    // The run log says which one lifted: "lift at 1.4 s (dips)" or "lift at 3.0 s (timer)".
+    // TODO: starting guess, check it on the robot. Read the run log: "(dips)" with the 4th ball
+    // still going out = it works. If balls are left in the chute, or the 4th ball falls short, the
+    // dips are miscounting: set this to false.
+    private static final boolean EARLY_LIFT_ENABLED = true;
+    // How many balls must have left before the early lift. 3 = every ball except the last one.
+    // If the robot only holds 3 balls, set this to 2 or the early lift never comes (the timer will).
+    private static final int BALLS_BEFORE_LIFT = 3;
     // true = the intake runs only while the flywheel is at speed (balls go one at a time).
     private static final boolean INTAKE_WAITS_FOR_SPEED = true;
     // The flywheel speed while looking for the hive, between shots, and for a shot without the
@@ -647,6 +666,10 @@ public class BiobuzzAuto extends OpMode {
     private final ElapsedTime flywheelHoldTimer = new ElapsedTime();
     private boolean feedWasReady = false;
     private int flywheelDipCount = 0;
+    // For the run log: how far into the feed the lift for the last ball started, and what started
+    // it ("dips" = the balls were out, "timer" = the feed time was up).
+    private double liftedAtFeedSeconds = 0.0;
+    private String liftReason = "none";
     private double lockedAtSeconds = 0.0;
 
     // The run log. It stays on the screen after the run.
@@ -897,18 +920,30 @@ public class BiobuzzAuto extends OpMode {
                     flywheelDipCount = flywheelDipCount + 1;   // about one per ball
                 }
                 feedWasReady = flywheelReady;
-                if (stateTimer.seconds() >= feedSeconds()) {
-                    // The feed time is up. Lift once the flywheel has recovered from the last ball
-                    // (the intake above keeps feeding while we wait), or after the longest wait.
-                    // A shot that does not pace its intake (GARDEN_FAST_FEED) does not wait either:
-                    // it lifts right away. It still gets the CLEAR_LAST_BALL time after the lift.
-                    boolean waitedLongEnough =
-                            stateTimer.seconds() >= feedSeconds() + LIFT_WAIT_FOR_SPEED_MAX_SECONDS;
-                    if (flywheelReady || !isFeedPaced() || waitedLongEnough) {
-                        shooterServoSubsystem.goToLifted();
-                        stateTimer.reset();
-                        autoState = AutoState.SHOT_LIFT_LAST_BALL;
-                    }
+
+                // WHEN TO LIFT for the last ball. Two things can start the lift:
+                //   1. The balls are out: BALLS_BEFORE_LIFT dips have happened and the flywheel has
+                //      recovered from the last one. We do not wait for the feed time.
+                //   2. The feed time is up (the old way, and the back-up if no dip is ever seen).
+                //      Then we lift once the flywheel has recovered from the last ball (the intake
+                //      above keeps feeding while we wait), or after the longest wait. A shot that
+                //      does not pace its intake (GARDEN_FAST_FEED) does not wait either: it lifts
+                //      right away.
+                // Either way the shot still gets the CLEAR_LAST_BALL time after the lift.
+                boolean ballsAreOut = EARLY_LIFT_ENABLED
+                        && flywheelDipCount >= BALLS_BEFORE_LIFT
+                        && flywheelReady;
+                boolean feedTimeIsUp = stateTimer.seconds() >= feedSeconds();
+                boolean waitedLongEnough =
+                        stateTimer.seconds() >= feedSeconds() + LIFT_WAIT_FOR_SPEED_MAX_SECONDS;
+                boolean timerSaysLift = feedTimeIsUp
+                        && (flywheelReady || !isFeedPaced() || waitedLongEnough);
+                if (ballsAreOut || timerSaysLift) {
+                    liftedAtFeedSeconds = stateTimer.seconds();
+                    liftReason = timerSaysLift ? "timer" : "dips";
+                    shooterServoSubsystem.goToLifted();
+                    stateTimer.reset();
+                    autoState = AutoState.SHOT_LIFT_LAST_BALL;
                 }
                 break;
 
@@ -928,8 +963,9 @@ public class BiobuzzAuto extends OpMode {
                 intakeSubsystem.intake();
                 if (stateTimer.seconds() >= LAST_BALL_CLEAR_SECONDS) {
                     shotResults[shotNumber - 1] = String.format(
-                            "SHOT (locked at %.1f s, %.0f RPM, %d dips)",
-                            lockedAtSeconds, shotFlywheelRpm, flywheelDipCount);
+                            "SHOT (locked at %.1f s, %.0f RPM, %d dips, lift at %.1f s (%s))",
+                            lockedAtSeconds, shotFlywheelRpm, flywheelDipCount,
+                            liftedAtFeedSeconds, liftReason);
                     finishShot();
                 }
                 break;
