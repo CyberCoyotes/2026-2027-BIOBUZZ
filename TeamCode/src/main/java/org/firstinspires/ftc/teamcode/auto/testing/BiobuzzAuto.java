@@ -253,7 +253,20 @@ public class BiobuzzAuto extends OpMode {
     // The flywheel speed while looking for the hive, between shots, and for a shot without the
     // camera. The shot table's RPM takes over once the camera is locked. 1458 or lower.
     private static final double PRE_REV_FLYWHEEL_RPM = 1300.0;
-    private static final double LOCK_TIMEOUT_SECONDS = 3.0;
+    // How long the turret looks for the hive before the shot gives up on the camera and fires from
+    // the pre-aim angle at PRE_REV_FLYWHEEL_RPM (the run log says "locked at -1.0 s"). The flywheel
+    // is already spinning during this time, so a shorter number only saves time when the camera
+    // cannot see the hive (poor light, a hidden tag).
+    // It was 3.0 s. The coach lowered it to 1.5 s on 2026-12-11 (issue #183) after a pit test: with
+    // the tag in good light the shot locked and fired quickly, and with no tag it waited the whole
+    // timeout. The flywheel has hit 1300 RPM every time. The shot still waits for the flywheel to
+    // reach speed AFTER this time (up to SPIN_UP_TIMEOUT_SECONDS), so a shorter timeout can never
+    // fire a shot with the wheels too slow.
+    // Too short: a slow but good lock is cut off and the shot fires blind at 1300 RPM with no aim
+    // correction (a miss). Too long: we wait for a camera that cannot see the hive.
+    // TODO (issue #183): time this on the field. Read "locked at X s" in the run log on good-light
+    // runs. If a good lock ever takes more than about 1.0 s, raise this number.
+    private static final double LOCK_TIMEOUT_SECONDS = 1.5;
     private static final double SPIN_UP_TIMEOUT_SECONDS = 6.0;
     private static final double FLYWHEEL_AT_SPEED_TOLERANCE_RPM = 25.0;
     private static final double FLYWHEEL_AT_SPEED_HOLD_SECONDS = 0.15;
